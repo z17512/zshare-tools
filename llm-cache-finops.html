@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+<title>LLM Cache-Cliff &amp; FOCUS 1.5 AI COGS FinOps Simulator (v2026.12.1)</title>
+<style>
+  :root {
+    --bg: #090e1a;
+    --panel: #121a2f;
+    --panel-alt: #182340;
+    --border: #293860;
+    --text: #f1f5f9;
+    --muted: #9fb0d0;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 32px 20px 64px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .badge {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+    padding: 5px 11px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .badge.green { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
+  .badge.warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+  h1 { font-size: clamp(26px, 4vw, 39px); line-height: 1.18; margin: 0 0 12px; }
+  .lead { color: var(--muted); font-size: 17px; max-width: 870px; margin: 0 0 26px; }
+  .grid-2 { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 20px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .card h2 { font-size: 18px; margin: 0 0 12px; }
+  .ctrl { margin-bottom: 13px; }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .ctrl-top span.v { font-weight: 700; color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: #38bdf8; }
+  select {
+    width: 100%; background: var(--panel-alt); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13.5px;
+  }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  button {
+    cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600;
+    border-radius: 8px; padding: 7px 12px; border: 1px solid var(--border);
+    background: var(--panel-alt); color: var(--text); min-height: 34px;
+  }
+  button:hover, button:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .kpi .lbl { font-size: 11.5px; color: var(--muted); }
+  .kpi .val { font-size: 22px; font-weight: 800; margin-top: 3px; }
+  pre.focus-json {
+    background: #070b15; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; font-size: 11.5px; overflow-x: auto; max-height: 235px; color: #a7f3d0; margin: 0;
+  }
+  .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 24px; }
+  @media (max-width: 860px) { .tier-grid { grid-template-columns: 1fr; } }
+  .tier {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tier.pop { border: 2px solid var(--accent); box-shadow: 0 0 24px rgba(56, 189, 248, 0.14); }
+  .price-line { margin: 10px 0 14px; }
+  .price-now { font-size: 34px; font-weight: 800; }
+  .price-msrp { font-size: 14px; color: var(--muted); text-decoration: line-through; margin-left: 8px; }
+  .save-pill { font-size: 12px; color: #4ade80; font-weight: 700; display: block; margin-top: 3px; }
+  ul.feat { padding-left: 18px; margin: 0 0 18px; color: #cbd5e1; font-size: 13.5px; }
+  ul.feat li { margin-bottom: 7px; }
+  .cta-link {
+    display: inline-block; text-align: center; text-decoration: none;
+    padding: 11px 16px; border-radius: 9px; font-weight: 700; font-size: 14px;
+    background: #0284c7; color: #ffffff; border: 1px solid #38bdf8;
+  }
+  .cta-link.sec { background: var(--panel-alt); border-color: var(--border); }
+  .legal-box {
+    margin-top: 28px; background: #0c1324; border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; font-size: 12.5px; color: var(--muted);
+  }
+  code { background: rgba(148, 163, 184, 0.16); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="badge-row">
+    <span class="badge green">v2026.12.1 · 30/30 Deterministic Unit Tests PASS</span>
+    <span class="badge">Aligned to Ratified FinOps FOCUS 1.5 (Dec 2026)</span>
+    <span class="badge warn">Covers Deferred FR 2488 Storage TTL &amp; FR 2521 Context Cliffs</span>
+  </div>
+  <h1>LLM Cache-Cliff &amp; FOCUS 1.5 AI COGS FinOps Simulator</h1>
+  <p class="lead">
+    Quantify 20:1 prompt-cache prefix thrashing, mid-thread router cache eviction, Gemini explicit cache storage-hour burn, and Jensen&rsquo;s Inequality <code>200K/272K</code> step cliffs 100% air-gapped—zero billing CSVs uploaded to external SaaS.
+  </p>
+
+  <section class="grid-2" aria-label="Interactive Prompt Cache Cliff and FOCUS 1.5 Simulator">
+    <div class="card">
+      <h2>1. Live Prefix-Thrashing &amp; Context-Cliff Simulator</h2>
+      <div class="preset-row">
+        <button type="button" id="preTimestamp" class="primary">Preset 1: UUID/Timestamp Prefix Bug</button>
+        <button type="button" id="preRouter">Preset 2: Mid-Thread Router Thrash</button>
+        <button type="button" id="preGeminiTtl">Preset 3: Gemini Explicit Cache + 200K Cliff</button>
+      </div>
+
+      <div class="ctrl">
+        <label for="modelSel" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;">Provider &amp; Dec-2026 Rate Card:</label>
+        <select id="modelSel">
+          <option value="gpt62sol">OpenAI gpt-6.2-sol ($2.00/M in · $0.10/M cache read · 272K 2x cliff)</option>
+          <option value="sonnet55">Anthropic claude-sonnet-5-5 ($2.00/M in · $2.50/M 5m write · $0.10/M read)</option>
+          <option value="gemini31pro">Google gemini-3.1-pro-preview ($2.00/M in · $0.20/M read + $4.50/M/hr TTL · 200K 2x cliff)</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="reqRange">Monthly Agent / API Requests</label><span class="v" id="reqVal">1,200,000</span></div>
+        <input type="range" id="reqRange" min="100000" max="10000000" step="100000" value="1200000">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="prefRange">Static System + Tool-Schema Prefix Tokens</label><span class="v" id="prefVal">32,000</span></div>
+        <input type="range" id="prefRange" min="4000" max="160000" step="2000" value="32000">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="ctxRange">Mean Total Context Length (&mu; Tokens)</label><span class="v" id="ctxVal">155,000</span></div>
+        <input type="range" id="ctxRange" min="16000" max="250000" step="5000" value="155000">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="hitClean">Healthy Sticky Cache Hit Rate (%)</label><span class="v" id="hitCleanVal">88%</span></div>
+        <input type="range" id="hitClean" min="50" max="98" step="1" value="88">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="hitBroken">Damaged Prefix / Router Cache Hit Rate (%)</label><span class="v" id="hitBrokenVal">24%</span></div>
+        <input type="range" id="hitBroken" min="0" max="85" step="1" value="24">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Monthly Waste, Jensen Cliff Understatement &amp; FOCUS 1.5 Row</h2>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">Monthly Prefix-Thrashing Waste</div>
+          <div class="val" id="kpiMonthlyWaste" style="color:var(--red);">$0</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Annualized Recoverable AI COGS</div>
+          <div class="val" id="kpiAnnualSave" style="color:var(--green);">$0</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Jensen P95 Cliff Hidden Surcharge</div>
+          <div class="val" id="kpiJensenGap" style="color:var(--amber);">$0/mo</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Blended Input Cost (Broken vs Healthy)</div>
+          <div class="val" id="kpiBlended" style="color:var(--accent);">$0 vs $0</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Live Validated FOCUS 1.5 AI Billing Schema Preview (<code>TokenCacheAction</code> + Storage Guard):</div>
+      <pre id="focusPreview" class="focus-json"></pre>
+    </div>
+  </section>
+
+  <section class="tier-grid" aria-label="Pricing Tiers">
+    <div class="tier">
+      <div>
+        <span class="badge">Personal License</span>
+        <div class="price-line">
+          <span class="price-now">$29</span><span class="price-msrp">$49 MSRP</span>
+          <span class="save-pill">Launch Early-Bird: Save $20 (40.8% Off)</span>
+        </div>
+        <ul class="feat">
+          <li>1 Named Engineer / Analyst · Single Workspace</li>
+          <li>Offline FOCUS 1.5 AI Billing Validator (<code>focus15_validator.py</code>)</li>
+          <li>Dec-2026 Multi-Vendor Pricing Catalog (OpenAI, Anthropic, Gemini)</li>
+          <li>XSS-Hardened Local HTML Dashboard + CSV Sanitizer</li>
+          <li>30-Second <code>scripts/quick_self_check.py</code></li>
+        </ul>
+      </div>
+      <a class="cta-link sec" data-tier="solo" href="https://payhip.com/b/QZE1X">Get Starter License — $29</a>
+    </div>
+
+    <div class="tier pop">
+      <div>
+        <span class="badge green">Most Popular · Pro FinOps Team</span>
+        <div class="price-line">
+          <span class="price-now">$59</span><span class="price-msrp">$109 MSRP</span>
+          <span class="save-pill">Launch Early-Bird: Save $50 (45.9% Off · vs $79–$300/mo SaaS)</span>
+        </div>
+        <ul class="feat">
+          <li>Up to 5 Team Engineers + Unlimited Internal CI Pipelines</li>
+          <li>Granularity Guard: Separates Request Logs vs Daily Aggregated CUR</li>
+          <li>Jensen&rsquo;s Inequality 3-Band Context-Cliff &amp; Gemini TTL Hour Engine</li>
+          <li>Multi-Currency FX Guard + Penny-Exact Largest Remainder Ledger</li>
+          <li>30 Deterministic Boundary Unit Tests + 12-Mo Rate Updates</li>
+        </ul>
+      </div>
+      <a class="cta-link" data-tier="pro" href="https://payhip.com/b/Dr0Fn">Get Pro FinOps Team — $59</a>
+    </div>
+
+    <div class="tier">
+      <div>
+        <span class="badge warn">Agency &amp; M&amp;A Diligence White-Label</span>
+        <div class="price-line">
+          <span class="price-now">$129</span><span class="price-msrp">$249 MSRP</span>
+          <span class="save-pill">Launch Early-Bird: Save $120 (48.2% Off · Unlimited Clients)</span>
+        </div>
+        <ul class="feat">
+          <li>Up to 25 Internal Operators · Unlimited Client / Deal-Target Audits</li>
+          <li>White-Label Markdown &amp; JSON AI COGS Technical Simulation Memo</li>
+          <li>Startup-Credit Gross-Margin Mirage Detector for SaaS Buy-Side DD</li>
+          <li>Zero Attribution Required on Paid Advisory Reports</li>
+        </ul>
+      </div>
+      <a class="cta-link sec" data-tier="agency" href="https://payhip.com/b/uXcHw">Get Agency White-Label — $129</a>
+    </div>
+  </section>
+
+  <section class="legal-box" aria-label="30-Second Verification and Engineering Disclaimer">
+    <strong style="color:#f8fafc;">Verify in 30 Seconds (100% Air-Gapped Python 3.10+ Standard Library):</strong>
+    <code>unzip FINOPS_MA_AUDIT_llm_cache_cliff_v2026.12.1.zip &amp;&amp; cd FINOPS_MA_AUDIT_llm_cache_cliff_v2026.12.1 &amp;&amp; python3 scripts/quick_self_check.py</code>
+    — passes 30/30 deterministic checks with zero external PyPI packages.<br><br>
+    <strong style="color:#f8fafc;">Mandatory Engineering Scope Disclaimer &amp; 14-Day Defect Guarantee:</strong>
+    Provides automated engineering telemetry validation and AI COGS run-rate simulations based on user-supplied exports and Dec-2026 rate cards. Does NOT constitute a Certified Public Accountant (CPA) Quality of Earnings (QoE) audit, legal advice, or investment valuation. Backed by a 14-day reproducible technical defect guarantee on unmodified Python 3.10–3.13 environments; vendor cumulative liability capped strictly at purchase price.
+  </section>
+</main>
+
+<script>
+(function() {
+  "use strict";
+  var CHECKOUT_URLS = {
+    solo: "https://payhip.com/b/QZE1X",
+    pro: "https://payhip.com/b/Dr0Fn",
+    agency: "https://payhip.com/b/uXcHw"
+  };
+
+  var MODELS = {
+    gpt62sol: { dev: "OpenAI", id: "gpt-6.2-sol", inRate: 2.00, readRate: 0.10, writeMult: 1.0, cliffTok: 272000, ttlHrRate: 0 },
+    sonnet55: { dev: "Anthropic", id: "claude-sonnet-5-5", inRate: 2.00, readRate: 0.10, writeMult: 1.25, cliffTok: 200000, ttlHrRate: 0 },
+    gemini31pro: { dev: "Google", id: "gemini-3.1-pro-preview", inRate: 2.00, readRate: 0.20, writeMult: 1.0, cliffTok: 200000, ttlHrRate: 4.50 }
+  };
+
+  function recalc() {
+    var mKey = document.getElementById("modelSel").value;
+    var m = MODELS[mKey];
+    var reqs = parseFloat(document.getElementById("reqRange").value);
+    var pref = parseFloat(document.getElementById("prefRange").value);
+    var meanCtx = parseFloat(document.getElementById("ctxRange").value);
+    var hitClean = parseFloat(document.getElementById("hitClean").value) / 100;
+    var hitBroken = parseFloat(document.getElementById("hitBroken").value) / 100;
+
+    if (pref > meanCtx) {
+      pref = meanCtx;
+    }
+
+    document.getElementById("reqVal").textContent = Math.round(reqs).toLocaleString("en-US");
+    document.getElementById("prefVal").textContent = Math.round(pref).toLocaleString("en-US");
+    document.getElementById("ctxVal").textContent = Math.round(meanCtx).toLocaleString("en-US");
+    document.getElementById("hitCleanVal").textContent = Math.round(hitClean * 100) + "%";
+    document.getElementById("hitBrokenVal").textContent = Math.round(hitBroken * 100) + "%";
+
+    var tailTok = Math.max(0, meanCtx - pref);
+    var cleanPrefUnit = hitClean * m.readRate + (1 - hitClean) * (m.inRate * m.writeMult);
+    var brokenPrefUnit = hitBroken * m.readRate + (1 - hitBroken) * (m.inRate * m.writeMult);
+
+    var cleanMonthly = (reqs * (pref * cleanPrefUnit + tailTok * m.inRate)) / 1e6;
+    var brokenMonthly = (reqs * (pref * brokenPrefUnit + tailTok * m.inRate)) / 1e6;
+
+    var storageCost = m.ttlHrRate > 0 ? ((pref * 25 * 730) / 1e6) * m.ttlHrRate : 0;
+    cleanMonthly += storageCost;
+    brokenMonthly += storageCost;
+
+    var bands = [
+      { w: 0.25, mult: 0.60 },
+      { w: 0.55, mult: 0.90 },
+      { w: 0.20, mult: 1.775 }
+    ];
+    var naiveBase = (reqs * meanCtx * (meanCtx > m.cliffTok ? m.inRate * 2 : m.inRate)) / 1e6;
+    var jensenReal = 0;
+    for (var i = 0; i < bands.length; i++) {
+      var bCtx = meanCtx * bands[i].mult;
+      var multTier = bCtx > m.cliffTok ? 2.0 : 1.0;
+      jensenReal += (reqs * bands[i].w * bCtx * (m.inRate * multTier)) / 1e6;
+    }
+    var jensenHidden = Math.max(0, jensenReal - naiveBase);
+
+    var wasteMo = Math.max(0, brokenMonthly - cleanMonthly);
+    var wasteYr = wasteMo * 12;
+
+    var blendedClean = ((pref * cleanPrefUnit + tailTok * m.inRate) / Math.max(1, meanCtx));
+    var blendedBroken = ((pref * brokenPrefUnit + tailTok * m.inRate) / Math.max(1, meanCtx));
+
+    document.getElementById("kpiMonthlyWaste").textContent = "$" + Math.round(wasteMo).toLocaleString("en-US") + "/mo";
+    document.getElementById("kpiAnnualSave").textContent = "$" + Math.round(wasteYr).toLocaleString("en-US") + "/yr";
+    document.getElementById("kpiJensenGap").textContent = "+$" + Math.round(jensenHidden).toLocaleString("en-US") + "/mo";
+    document.getElementById("kpiBlended").textContent = "$" + blendedBroken.toFixed(2) + " vs $" + blendedClean.toFixed(2) + "/M";
+
+    var focusRows = [
+      {
+        ChargeCategory: "Usage",
+        BillingCurrency: "USD",
+        ConsumedUnit: "Tokens",
+        ConsumedQuantity: Math.round(reqs * pref * hitBroken),
+        BilledCost: Number(((reqs * pref * hitBroken * m.readRate) / 1e6).toFixed(2)),
+        SkuPriceDetails: {
+          ModelDeveloper: m.dev,
+          ModelId: m.id,
+          TokenDirection: "Input",
+          TokenCacheAction: "Read"
+        }
+      }
+    ];
+    if (m.ttlHrRate > 0) {
+      focusRows.push({
+        ChargeCategory: "Usage",
+        BillingCurrency: "USD",
+        ConsumedUnit: "Token-Hours",
+        ConsumedQuantity: Math.round(pref * 25 * 730),
+        BilledCost: Number(storageCost.toFixed(2)),
+        SkuPriceDetails: {
+          ModelDeveloper: m.dev,
+          ModelId: m.id,
+          TokenCacheAction: "StorageTTL_FR2488_Extension"
+        }
+      });
+    }
+    document.getElementById("focusPreview").textContent = JSON.stringify(focusRows, null, 2);
+  }
+
+  document.getElementById("preTimestamp").addEventListener("click", function() {
+    document.getElementById("modelSel").value = "gpt62sol";
+    document.getElementById("reqRange").value = "1200000";
+    document.getElementById("prefRange").value = "32000";
+    document.getElementById("ctxRange").value = "155000";
+    document.getElementById("hitClean").value = "88";
+    document.getElementById("hitBroken").value = "18";
+    recalc();
+  });
+  document.getElementById("preRouter").addEventListener("click", function() {
+    document.getElementById("modelSel").value = "sonnet55";
+    document.getElementById("reqRange").value = "900000";
+    document.getElementById("prefRange").value = "48000";
+    document.getElementById("ctxRange").value = "125000";
+    document.getElementById("hitClean").value = "90";
+    document.getElementById("hitBroken").value = "28";
+    recalc();
+  });
+  document.getElementById("preGeminiTtl").addEventListener("click", function() {
+    document.getElementById("modelSel").value = "gemini31pro";
+    document.getElementById("reqRange").value = "1500000";
+    document.getElementById("prefRange").value = "64000";
+    document.getElementById("ctxRange").value = "160000";
+    document.getElementById("hitClean").value = "92";
+    document.getElementById("hitBroken").value = "35";
+    recalc();
+  });
+
+  var inputs = ["modelSel", "reqRange", "prefRange", "ctxRange", "hitClean", "hitBroken"];
+  for (var idx = 0; idx < inputs.length; idx++) {
+    document.getElementById(inputs[idx]).addEventListener("input", recalc);
+    document.getElementById(inputs[idx]).addEventListener("change", recalc);
+  }
+
+  var links = document.querySelectorAll("a[data-tier]");
+  for (var c = 0; c < links.length; c++) {
+    var t = links[c].getAttribute("data-tier");
+    if (CHECKOUT_URLS[t]) links[c].setAttribute("href", CHECKOUT_URLS[t]);
+  }
+
+  recalc();
+})();
+</script>
+</body>
+</html>

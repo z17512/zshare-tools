@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+<title>Amazon FBA 60-Day Claim Window &amp; Reimbursement Recovery OS (2026) — Interactive Calculator &amp; Storefront</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --panel: #111827;
+    --card: #172033;
+    --border: #243046;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #f59e0b;
+    --accent-soft: rgba(245, 158, 11, 0.14);
+    --green: #22c55e;
+    --danger: #ef4444;
+    --blue: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 20px 64px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .badge {
+    font-size: 0.76rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: #fbbf24; border: 1px solid #d97706;
+  }
+  .badge-green { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: #16a34a; }
+  h1 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.18; margin: 0 0 14px; }
+  .lead { font-size: 1.05rem; color: var(--muted); max-width: 860px; margin: 0 0 26px; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+  .btn {
+    display: inline-block; text-decoration: none; font-weight: 700; font-size: 0.94rem;
+    padding: 11px 20px; border-radius: 8px; cursor: pointer; border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--accent); color: #1c1917; }
+  .btn-secondary { background: var(--card); color: var(--text); border-color: #334155; }
+  .section {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 26px; margin-bottom: 28px;
+  }
+  .section h2 { margin: 0 0 8px; font-size: 1.32rem; }
+  .section-sub { margin: 0 0 20px; color: var(--muted); font-size: 0.92rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .ctrl {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+  }
+  .ctrl-head {
+    display: flex; justify-content: space-between; font-size: 0.85rem;
+    font-weight: 600; margin-bottom: 8px;
+  }
+  .ctrl-val { color: var(--accent); font-variant-numeric: tabular-nums; }
+  input[type="date"] {
+    width: 100%; background: #0f172a; color: var(--text);
+    border: 1px solid #334155; border-radius: 6px; padding: 8px 10px; font-size: 0.92rem;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .banner {
+    margin: 18px 0; padding: 11px 14px; border-radius: 8px;
+    font-size: 0.88rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .win-ok { background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid #16a34a; }
+  .win-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid #d97706; }
+  .win-exp { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid #dc2626; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 15px;
+  }
+  .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-num { font-size: 1.5rem; font-weight: 700; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi-note { font-size: 0.79rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .tier {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; display: flex; flex-direction: column;
+  }
+  .tier.featured { border: 2px solid var(--accent); }
+  .tier-tag { font-size: 0.74rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+  .tier-name { font-size: 1.15rem; font-weight: 700; margin: 6px 0; }
+  .tier-price { font-size: 1.85rem; font-weight: 800; margin: 4px 0 12px; }
+  .tier-price del { font-size: 1rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .tier ul { padding-left: 18px; margin: 0 0 18px; color: #cbd5e1; font-size: 0.88rem; flex: 1; }
+  .tier li { margin-bottom: 7px; }
+  table.comp { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  table.comp th, table.comp td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  table.comp th { color: var(--muted); }
+  pre.code-box {
+    background: #050811; border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; overflow-x: auto; font-size: 0.8rem; color: #cbd5e1;
+  }
+  .legal { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="badge-row">
+    <span class="badge-green badge">Zero Seller Central SP-API Keys Required</span>
+    <span class="badge">6/6 Reconciliation Boundary Tests PASS</span>
+    <span class="badge">5 Notion Formula 2.0 DBs + Excel/CSV + 20 SOPs</span>
+  </div>
+  <h1>Stop Forfeiting Expired 60-Day FBA Claims &mdash; and Stop Handing 25% of Your Margin to Recovery Agencies</h1>
+  <p class="lead">An offline-first Amazon FBA reconciliation Operating System built for compressed 60-day FC loss/damage cutoffs, same-day Warehouse-Damaged-to-Defective reclassifications, post-Jan-31 return switcheroos, and Cubiscan dimension overcharges.</p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="#pricing">Download Flat-Fee Recovery OS ($29 / $59 / $129)</a>
+    <a class="btn btn-secondary" href="#calculator">Run 60-Day Cutoff &amp; 25% Fee Bleed Calculator</a>
+  </div>
+
+  <section id="calculator" class="section" aria-labelledby="calc-heading">
+    <h2 id="calc-heading">Interactive FBA 60-Day Cutoff, Agency Fee Bleed &amp; Return Removal EV Calculator</h2>
+    <p class="section-sub">100% browser-local execution (UTC-exact +60d arithmetic, zero network uploads). Test your monthly claim recovery vs. 20%&ndash;25% contingency fees and post-holiday return removal break-even.</p>
+    <div class="grid">
+      <div class="ctrl">
+        <div class="ctrl-head">
+          <label for="fba-date">FC Loss / Damage Event Date</label>
+          <span id="fba-cutoff-label" class="ctrl-val">+60d Cutoff</span>
+        </div>
+        <input id="fba-date" type="date" value="2026-11-10">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head">
+          <label for="fba-claims">Monthly Recoverable FBA Claims</label>
+          <span id="fba-claims-val" class="ctrl-val">$2,400/mo</span>
+        </div>
+        <input id="fba-claims" type="range" min="200" max="25000" step="100" value="2400">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head">
+          <label for="fba-fee">Agency Contingency Commission</label>
+          <span id="fba-fee-val" class="ctrl-val">25%</span>
+        </div>
+        <input id="fba-fee" type="range" min="10" max="30" step="1" value="25">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head">
+          <label for="fba-cubi-rate">Cubiscan Overcharge ($/unit)</label>
+          <span id="fba-cubi-rate-val" class="ctrl-val">$0.85/unit</span>
+        </div>
+        <input id="fba-cubi-rate" type="range" min="0" max="4" step="0.05" value="0.85">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head">
+          <label for="fba-cubi-units">Monthly Affected Units</label>
+          <span id="fba-cubi-units-val" class="ctrl-val">600 units/mo</span>
+        </div>
+        <input id="fba-cubi-units" type="range" min="0" max="10000" step="50" value="600">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head">
+          <label for="fba-cogs">Return Removal Check: Landed COGS ($)</label>
+          <span id="fba-cogs-val" class="ctrl-val">$11.00 COGS</span>
+        </div>
+        <input id="fba-cogs" type="range" min="2" max="60" step="0.5" value="11">
+      </div>
+    </div>
+
+    <div id="fba-banner" class="banner win-ok">Checking 60-day filing window...</div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Annual Agency Fees Saved (vs $59 OS)</div>
+        <div id="kpi-agency" class="kpi-num">$7,141</div>
+        <div id="kpi-agency-note" class="kpi-note">$7,200/yr agency cut minus $59 flat fee</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Cubiscan 12-Month Fee Leakage</div>
+        <div id="kpi-cubi" class="kpi-num">$6,120</div>
+        <div id="kpi-cubi-note" class="kpi-note">$510/mo silent size-tier overcharge</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total Year-1 Cash Retained</div>
+        <div id="kpi-total" class="kpi-num">$13,261</div>
+        <div id="kpi-roi" class="kpi-note">224.8x combined ROI (121.0x agency-only)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Post-Holiday Return Removal EV</div>
+        <div id="kpi-ev" class="kpi-num">$2.11/unit</div>
+        <div id="kpi-ev-note" class="kpi-note">PULL &amp; INSPECT (clears $2.00 check cost)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Why High-Margin FBA Brands Bring Reconciliation In-House in 15 Minutes/Week</h2>
+    <table class="comp">
+      <thead>
+        <tr>
+          <th>Provider / Model</th>
+          <th>Verified Cost Structure</th>
+          <th>Operational &amp; Privacy Exposure</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Contingency Agencies (GETIDA / Seller Investigators)</strong></td>
+          <td>20%&ndash;25% of every recovered dollar forever</td>
+          <td>Continuous SP-API OAuth permissions; painful after manufacturing-cost payouts compressed unit recoveries 50%&ndash;75%.</td>
+        </tr>
+        <tr>
+          <td><strong>Bundled SaaS Suites (Helium 10 Platinum / Diamond)</strong></td>
+          <td>$129&ndash;$359/mo + 10%&ndash;15% managed refund fee</td>
+          <td>Self-serve Refund Genie omits inbound shipment discrepancies; recurring monthly SaaS overhead.</td>
+        </tr>
+        <tr>
+          <td><strong>FBA 60-Day Claim Window &amp; Recovery OS (This Kit)</strong></td>
+          <td><strong>$29 / $59 / $129 one-time flat purchase (0% cut)</strong></td>
+          <td>100% offline 3-CSV join (Inventory Ledger + Customer Returns LPN + Reimbursements) + Cubiscan ledger &amp; 20 SOPs.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="pricing" class="section">
+    <h2>Launch Pricing Ladder &mdash; Flat One-Time License, 0% Commission Forever</h2>
+    <p class="section-sub">Archive: <code>MOR_NOTION_PACK_amazon_fba_reimbursement_os_20261209_1216.zip</code> (37,723 bytes &middot; SHA-256: <code>6ad08271...9c1b51f</code> &middot; 6/6 boundary tests green).</p>
+    <div class="tier-grid">
+      <div class="tier">
+        <div class="tier-tag">Launch 25.6% Off</div>
+        <div class="tier-name">Solo Seller Starter</div>
+        <div class="tier-price">$29 <del>$39</del></div>
+        <ul>
+          <li>1 Seller Central brand / merchant ID (all regional marketplaces)</li>
+          <li>All 5 relational CSV/Excel databases + Formula Reference Guide</li>
+          <li>Offline 3-tab HTML 60-day cutoff, ROI &amp; Cubiscan calculator</li>
+          <li>Core lost/damaged FC &amp; unreturned refund filing checklist</li>
+        </ul>
+        <a class="btn btn-secondary" href="https://payhip.com/b/gk43n" target="_blank" rel="noopener" data-checkout="payhip-fba-t1">Get $29 Solo Starter</a>
+      </div>
+
+      <div class="tier featured">
+        <div class="tier-tag">Most Popular &middot; Launch 25.3% Off</div>
+        <div class="tier-name">Brand Ops OS (Notion 2.0 + 20 SOPs)</div>
+        <div class="tier-price">$59 <del>$79</del></div>
+        <ul>
+          <li>Up to 5 internal Seller Central merchant IDs / sub-brands</li>
+          <li>Full 5-DB Notion Formula 2.0 OS (60d FC, 45&ndash;120d returns, 15&ndash;75d removals)</li>
+          <li>All 20 Seller Central escalation SOPs (LPN switcheroo, Warehouse-to-Defective recode, Cubiscan re-measure)</li>
+          <li>Includes 2026 policy &amp; sourcing-cost delta check updates</li>
+        </ul>
+        <a class="btn btn-primary" href="https://payhip.com/b/FykcK" target="_blank" rel="noopener" data-checkout="payhip-fba-t2">Get $59 Brand Ops OS</a>
+      </div>
+
+      <div class="tier">
+        <div class="tier-tag">Agency &amp; Aggregator &middot; Launch 27.9% Off</div>
+        <div class="tier-name">FBA Agency White-Label Edition</div>
+        <div class="tier-price">$129 <del>$179</del></div>
+        <ul>
+          <li>Up to 25 agency staff seats &amp; unlimited client Seller Central audits</li>
+          <li>White-label rights for audited HTML/CSV reports &amp; client Notion portals</li>
+          <li>Multi-brand VA weekly 15-minute reconciliation runbook</li>
+          <li>Zero revenue share, zero recurring seat fees</li>
+        </ul>
+        <a class="btn btn-secondary" href="https://payhip.com/b/VfYXC" target="_blank" rel="noopener" data-checkout="payhip-fba-t3">Get $129 Agency White-Label</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart" class="section">
+    <h2>30-Second Zero-API Buyer Quickstart (macOS / Windows / Linux)</h2>
+    <pre class="code-box">1. Unzip MOR_NOTION_PACK_amazon_fba_reimbursement_os_20261209_1216.zip into ./amazon-fba-recovery-os/
+2. Open ./companion_calculator.html in Chrome/Edge/Safari/Firefox (works 100% offline, zero SP-API credentials)
+3. Duplicate the Notion Formula 2.0 OS (or load ./csv/*.csv), drop your Seller Central CSVs, and paste the matching ./sops/ script</pre>
+    <p class="legal"><strong>Informational, Zero-API &amp; Non-Affiliation Disclaimer:</strong> Offline operational reconciliation template and SOP documentation pack provided strictly for workflow management purposes. Not CPA, tax, audit, or legal advice; not affiliated with or endorsed by Amazon.com, Inc. Zero Seller Central SP-API credentials or OAuth tokens are requested or stored.<br>
+    <strong>14-Day Reproducible Technical Defect Guarantee:</strong> 100% refund within 14 calendar days if an unmodified archive contains broken Notion Formula 2.0 expressions, CSV schema mismatches, or mathematical errors failing any of the 6 verified boundary checks and is not resolved within 72 hours.</p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  var usd2 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var num0 = new Intl.NumberFormat("en-US");
+
+  var elDate = document.getElementById("fba-date");
+  var elClaims = document.getElementById("fba-claims");
+  var elFee = document.getElementById("fba-fee");
+  var elCubiRate = document.getElementById("fba-cubi-rate");
+  var elCubiUnits = document.getElementById("fba-cubi-units");
+  var elCogs = document.getElementById("fba-cogs");
+
+  function clamp(v, lo, hi) {
+    var n = Number(v);
+    return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo;
+  }
+
+  function parseUtcDate(str) {
+    if (!str || typeof str !== "string") return null;
+    var parts = str.split("-");
+    if (parts.length !== 3) return null;
+    var y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
+    if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return null;
+    return Date.UTC(y, m - 1, d);
+  }
+
+  function fmtUtc(ms) {
+    var dt = new Date(ms);
+    var y = dt.getUTCFullYear();
+    var m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+    var d = String(dt.getUTCDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+
+  function render() {
+    var now = new Date();
+    var todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    var evUtc = parseUtcDate(elDate.value);
+    if (evUtc === null) {
+      evUtc = todayUtc - (30 * 86400000);
+    }
+    var cutoffUtc = evUtc + (60 * 86400000);
+    var daysLeft = Math.floor((cutoffUtc - todayUtc) / 86400000);
+    var cutoffStr = fmtUtc(cutoffUtc);
+
+    document.getElementById("fba-cutoff-label").textContent = "Deadline: " + cutoffStr;
+    var banner = document.getElementById("fba-banner");
+    banner.classList.remove("win-ok", "win-warn", "win-exp");
+    if (daysLeft < 0) {
+      banner.classList.add("win-exp");
+      banner.textContent = "EXPIRED (" + Math.abs(daysLeft) + " days past 60-day cutoff " + cutoffStr + ") — File remaining eligible events immediately!";
+    } else if (daysLeft <= 14) {
+      banner.classList.add("win-warn");
+      banner.textContent = "URGENT: Only " + daysLeft + " days remaining before hard 60-day cutoff (" + cutoffStr + ")";
+    } else {
+      banner.classList.add("win-ok");
+      banner.textContent = "ELIGIBLE WINDOW OPEN: " + daysLeft + " days remaining until 60-day cutoff (" + cutoffStr + ")";
+    }
+
+    var claimsMo = clamp(elClaims.value, 200, 25000);
+    var feePct = clamp(elFee.value, 10, 30);
+    var cubiRate = clamp(elCubiRate.value, 0, 4);
+    var cubiUnits = clamp(elCubiUnits.value, 0, 10000);
+    var cogs = clamp(elCogs.value, 2, 60);
+
+    var agencyYr = (claimsMo * 12) * (feePct / 100);
+    var netAgencySaved = agencyYr - 59;
+    var cubiMo = cubiRate * cubiUnits;
+    var cubiYr = cubiMo * 12;
+    var totalRetained = netAgencySaved + cubiYr;
+    var roiAgency = netAgencySaved / 59;
+    var roiTotal = totalRetained / 59;
+
+    // Post-holiday return removal EV: 10% bad-grade * (COGS + $4.75 FBA + $0.95 admin) + 4% switcheroo * COGS vs $2.00 removal+check
+    var evUnit = (0.10 * (cogs + 4.75 + 0.95)) + (0.04 * cogs);
+
+    document.getElementById("fba-claims-val").textContent = usd0.format(claimsMo) + "/mo";
+    document.getElementById("fba-fee-val").textContent = feePct + "%";
+    document.getElementById("fba-cubi-rate-val").textContent = usd2.format(cubiRate) + "/unit";
+    document.getElementById("fba-cubi-units-val").textContent = num0.format(cubiUnits) + " units/mo";
+    document.getElementById("fba-cogs-val").textContent = usd2.format(cogs) + " COGS";
+
+    document.getElementById("kpi-agency").textContent = usd0.format(netAgencySaved);
+    document.getElementById("kpi-agency-note").textContent = usd0.format(agencyYr) + "/yr agency cut minus $59 flat OS";
+    document.getElementById("kpi-cubi").textContent = usd0.format(cubiYr);
+    document.getElementById("kpi-cubi-note").textContent = usd0.format(cubiMo) + "/mo silent size-tier overcharge";
+    document.getElementById("kpi-total").textContent = usd0.format(totalRetained);
+    document.getElementById("kpi-roi").textContent = roiTotal.toFixed(1) + "x combined ROI (" + roiAgency.toFixed(1) + "x agency-only)";
+    document.getElementById("kpi-ev").textContent = usd2.format(evUnit) + "/unit";
+    document.getElementById("kpi-ev-note").textContent = evUnit >= 2.0
+      ? "PULL & SELF-INSPECT (clears ~$2.00 removal + touch cost)"
+      : "LET AMAZON GRADE (below ~$2.00 removal + touch cost)";
+  }
+
+  [elDate, elClaims, elFee, elCubiRate, elCubiUnits, elCogs].forEach(function (el) {
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

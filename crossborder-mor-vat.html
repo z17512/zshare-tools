@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;" />
+<title>Global Cross-Border MoR, EU/UK VAT &amp; Payment Fee Arbitrage OS 2026 (v2026.12.1)</title>
+<style>
+  :root {
+    --bg: #080e1a;
+    --panel: #111b30;
+    --panel-alt: #182542;
+    --border: #2a3c68;
+    --text: #f1f5f9;
+    --muted: #9fb0d0;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 32px 20px 64px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .badge {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+    padding: 5px 11px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .badge.green { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
+  .badge.warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+  h1 { font-size: clamp(26px, 3.8vw, 40px); line-height: 1.18; margin: 0 0 12px; }
+  .lead { color: var(--muted); font-size: 17px; max-width: 910px; margin: 0 0 24px; }
+  .grid-2 { display: grid; grid-template-columns: 0.96fr 1.04fr; gap: 20px; }
+  @media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .card h2 { font-size: 18px; margin: 0 0 12px; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  button {
+    cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600;
+    border-radius: 8px; padding: 8px 12px; border: 1px solid var(--border);
+    background: var(--panel-alt); color: var(--text); min-height: 36px;
+  }
+  button:hover, button:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
+  .ctrl { margin-bottom: 12px; }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .ctrl-top span.v { font-weight: 700; color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: #38bdf8; }
+  select {
+    width: 100%; background: var(--panel-alt); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13.5px;
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
+  .kpi .lbl { font-size: 11.5px; color: var(--muted); }
+  .kpi .val { font-size: 21px; font-weight: 800; margin-top: 2px; }
+  .kpi .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .alert-banner {
+    background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 9px; padding: 10px 12px; font-size: 12.5px; color: #fde68a; margin-bottom: 12px;
+  }
+  table.comp { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.comp th, table.comp td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  table.comp th { background: var(--panel-alt); color: #e2e8f0; }
+  pre.code-box {
+    background: #060a14; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; font-size: 12px; overflow-x: auto; color: #a7f3d0; margin: 0;
+  }
+  .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; }
+  @media (max-width: 880px) { .tier-grid { grid-template-columns: 1fr; } }
+  .tier {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tier.pop { border: 2px solid var(--accent); box-shadow: 0 0 24px rgba(56, 189, 248, 0.14); }
+  .price-line { margin: 10px 0 14px; }
+  .price-now { font-size: 34px; font-weight: 800; }
+  .price-msrp { font-size: 14px; color: var(--muted); text-decoration: line-through; margin-left: 8px; }
+  .save-pill { font-size: 12px; color: #4ade80; font-weight: 700; display: block; margin-top: 3px; }
+  ul.feat { padding-left: 18px; margin: 0 0 18px; color: #cbd5e1; font-size: 13.5px; }
+  ul.feat li { margin-bottom: 7px; }
+  .cta-link {
+    display: inline-block; text-align: center; text-decoration: none;
+    padding: 11px 16px; border-radius: 9px; font-weight: 700; font-size: 14px;
+    background: #0284c7; color: #ffffff; border: 1px solid #38bdf8;
+  }
+  .cta-link.sec { background: var(--panel-alt); border-color: var(--border); }
+  .consent-bar {
+    margin-top: 22px; background: var(--panel-alt); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: #cbd5e1;
+  }
+  .legal-box {
+    margin-top: 26px; background: #0b1222; border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; font-size: 12.5px; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge-row">
+    <span class="badge warn">110 DAYS TO LEMON SQUEEZY HARD SHUTDOWN (MAR 31, 2027)</span>
+    <span class="badge green">VERIFIED DEC-2026 RATES (v2026.12.1)</span>
+    <span class="badge">EUR 0 / GBP 0 NON-RESIDENT DIGITAL VAT TRACKER</span>
+  </div>
+  <h1>Stop Losing 6.5%–16.3% to Stacked MoR Surcharges &amp; Cut Over Off Lemon Squeezy Before March 31, 2027.</h1>
+  <p class="lead">
+    Lemon Squeezy froze new stores on November 16, 2026 and terminates payment processing on March 31, 2027—while Stripe Managed Payments jumps to 6.4%–8.6% + $0.30 after its Dec 1, 2027 promo cliff and drops license keys, file hosting, and PayPal. Benchmark 7 checkout stacks side-by-side (including VAT-on-fee gross-up and payout spreads) without paying $99/mo for TaxJar or Quaderno.
+  </p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>1. Live 7-Gateway MoR &amp; Cross-Border VAT Arbitrage Simulator</h2>
+      <div class="preset-row">
+        <button type="button" id="btnM1">1. Indie Micro-Tool ($2.9k/mo · $29)</button>
+        <button type="button" class="primary" id="btnM2">2. LS Refugee SaaS ($11.8k/mo · $59 Sub)</button>
+        <button type="button" id="btnM3">3. Ocr4AI Mix ($5k/mo · $30 + 25% VAT)</button>
+        <button type="button" id="btnM4">4. B2B Scale ($38.7k/mo · $129)</button>
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top"><span>Monthly Net List Revenue / GMV (USD)</span><span class="v" id="lblGmv">$11,800/mo</span></div>
+        <input type="range" id="rngGmv" min="500" max="60000" step="100" value="11800" />
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top"><span>Average Order Value — AOV (USD)</span><span class="v" id="lblAov">$59</span></div>
+        <input type="range" id="rngAov" min="9" max="299" step="1" value="59" />
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top"><span>International / EU-UK Buyer Share (%)</span><span class="v" id="lblIntl">65%</span></div>
+        <input type="range" id="rngIntl" min="0" max="100" step="5" value="65" />
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top"><span>Avg Foreign VAT Gross-Up on MoR Fee Base (%)</span><span class="v" id="lblVat">20%</span></div>
+        <input type="range" id="rngVat" min="0" max="27" step="1" value="20" />
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="selBilling">Billing Model &amp; Payout Rail</label></div>
+        <select id="selBilling">
+          <option value="sub_nonsepa" selected="selected">Recurring Subscription · Non-SEPA Bank Payout (1% / $7 min on Creem)</option>
+          <option value="sub_sepa">Recurring Subscription · EU SEPA EUR/IBAN Payout ($0 payout fee on Creem)</option>
+          <option value="one_nonsepa">One-Time Digital Download · Non-SEPA Bank Payout</option>
+          <option value="one_sepa">One-Time Digital Download · EU SEPA EUR/IBAN Payout</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Ranked Annual Net Landed Revenue &amp; VAT Exposure</h2>
+      <div class="alert-banner" id="divVatAlert"></div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">Best MoR Annual Net Landed</div>
+          <div class="val" id="kpiBestNet" style="color:#4ade80;">$132,764/yr</div>
+          <div class="sub" id="kpiBestName">Winner: Creem MoR</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Saved vs. Post-Promo Stripe MP</div>
+          <div class="val" id="kpiSaveSmp" style="color:#38bdf8;">+$4,618/yr</div>
+          <div class="sub" id="kpiSaveGum">+$13,120/yr saved vs. Gumroad Direct</div>
+        </div>
+      </div>
+
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Checkout Stack (Dec 2026 Verified)</th>
+            <th>Monthly Net</th>
+            <th>Effective Fee %</th>
+            <th>Annual Fee Leak</th>
+          </tr>
+        </thead>
+        <tbody id="tbGateways"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 22px;">
+    <h2>3. 30-Second Zero-Config Quickstart &amp; Tax SaaS Avoidance</h2>
+    <pre class="code-box"># Unzip &amp; run immediately offline (Zero cloud login required for CSV/CLI engine; optional 1-click Notion OS clone)
+unzip MOR_NOTION_PACK_crossborder_vat_mor_os_v2026.12.1.zip -d ./mor-vat-arbitrage-os
+cd ./mor-vat-arbitrage-os &amp;&amp; python3 ./scripts/calc_net_margin.py --price 59 --intl-ratio 0.65 --billing subscription
+# Also includes: data/mor_fee_matrix_2026_12_10.csv + NOTION_DUPLICATE_LINK.md (5 pre-seeded SaaS profiles)</pre>
+  </div>
+
+  <div class="consent-bar">
+    <label>
+      <input type="checkbox" id="chkConsent2" checked="checked" />
+      <strong>Instant Digital Delivery Consent (EU Directive 2011/83/EU Art. 16(m) &amp; UK CCR 2013 Reg. 37):</strong>
+      I request immediate access to the downloadable ZIP archive and Notion OS templates upon checkout and acknowledge that my statutory 14-day cooling-off withdrawal right ends once download begins (backed by our 14-Day Verifiable Technical Defect Guarantee).
+    </label>
+  </div>
+
+  <div class="tier-grid">
+    <div class="tier">
+      <div>
+        <div style="font-size:12px; font-weight:700; color:var(--muted);">TIER 1 · SOLO INDIE CREATOR</div>
+        <h3 style="margin:6px 0;">Solo Arbitrage &amp; VAT Pack</h3>
+        <div class="price-line">
+          <span class="price-now">$29</span><span class="price-msrp">$49 MSRP</span>
+          <span class="save-pill">Launch Early-Bird — Save $20 (40.8%) · One-Time</span>
+        </div>
+        <ul class="feat">
+          <li>Notion Cross-Border MoR &amp; Digital VAT Command Center (<code>v2026.12.1</code>)</li>
+          <li>Verified Dec-2026 fee &amp; surcharge matrix across 8 gateways (Creem, Polar, Dodo, Paddle, Stripe MP, Payhip, Gumroad, LS)</li>
+          <li>EU Non-Union OSS (€0), UK HMRC (£0) &amp; VIES 0% B2B reverse-charge decision tree</li>
+          <li>Solo 1-seat internal commercial license</li>
+        </ul>
+      </div>
+      <a class="cta-link sec" id="lnkMorSolo" href="https://payhip.com/b/jaCiN" target="_blank" rel="noopener">Get Solo Pack — $29</a>
+    </div>
+
+    <div class="tier pop">
+      <div>
+        <div style="font-size:12px; font-weight:700; color:var(--accent);">MOST POPULAR · ZERO-CHURN CUTOVER</div>
+        <h3 style="margin:6px 0;">Team Migration &amp; Global VAT OS</h3>
+        <div class="price-line">
+          <span class="price-now">$59</span><span class="price-msrp">$109 MSRP</span>
+          <span class="save-pill">Launch Early-Bird — Save $50 (45.9%) · One-Time</span>
+        </div>
+        <ul class="feat">
+          <li>Everything in Solo + <strong>Offline CSV Order-Export Replay Arbitrage Engine</strong></li>
+          <li><strong>Lemon Squeezy 2027-03-31 Zero-Churn Cutover Runbook</strong> (webhook dual-run matrix &amp; dunning scripts for Creem/Polar/Dodo)</li>
+          <li>45-State US Economic Nexus + Japan JCT + EU/UK threshold tracker (5 pre-seeded profiles)</li>
+          <li>Primary + Backup MoR failover SOP (protects against sudden single-MoR payout holds)</li>
+        </ul>
+      </div>
+      <a class="cta-link" id="lnkMorTeam" href="https://payhip.com/b/7MQKy" target="_blank" rel="noopener">Get Team Migration OS — $59</a>
+    </div>
+
+    <div class="tier">
+      <div>
+        <div style="font-size:12px; font-weight:700; color:#fbbf24;">TIER 3 · FRACTIONAL CFO &amp; AGENCY</div>
+        <h3 style="margin:6px 0;">Agency &amp; CFO Advisory Suite</h3>
+        <div class="price-line">
+          <span class="price-now">$129</span><span class="price-msrp">$249 MSRP</span>
+          <span class="save-pill">Launch Early-Bird — Save $120 (48.2%) · One-Time</span>
+        </div>
+        <ul class="feat">
+          <li>Everything in Team + <strong>Multi-Entity Payout Rail Matrix</strong> (US LLC, UK Ltd, EU SEPA, HK, Estonia OÜ)</li>
+          <li>Hybrid Checkout Routing Blueprint (MoR for EU/UK B2C + Direct Stripe for US/VIES B2B saving 320–450 bps)</li>
+          <li>White-label Client Checkout &amp; Margin Audit deliverable template ($500–$1,500 billable engagement kit)</li>
+          <li>Commercial client-advisory license across unlimited client stores + lifetime rate updates</li>
+        </ul>
+      </div>
+      <a class="cta-link sec" id="lnkMorAgency" href="https://payhip.com/b/D27Cb" target="_blank" rel="noopener">Get CFO White-Label — $129</a>
+    </div>
+  </div>
+
+  <div class="legal-box">
+    <strong>Financial Modeling &amp; Non-CPA Disclaimer + 14-Day Verifiable Technical Defect Refund Policy:</strong>
+    Provided "AS IS" strictly for operational fee modeling and checkout migration planning; does not constitute legal representation, CPA certification, or statutory tax-filing advice. Gateway fee schedules reflect verified December 10, 2026 documentation and may be changed by third-party providers. Protected by our <strong>14-Day Verifiable Technical Defect Guarantee</strong>: 100% refund within 14 days if any bundled script or spreadsheet formula exhibits a reproducible calculation error against the documented <code>v2026.12.1</code> baseline not patched within 72 hours.
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const CHECKOUT_URLS = {
+    solo: "https://payhip.com/b/jaCiN",
+    team: "https://payhip.com/b/7MQKy",
+    agency: "https://payhip.com/b/D27Cb"
+  };
+
+  document.getElementById("lnkMorSolo").href = CHECKOUT_URLS.solo;
+  document.getElementById("lnkMorTeam").href = CHECKOUT_URLS.team;
+  document.getElementById("lnkMorAgency").href = CHECKOUT_URLS.agency;
+
+  const rngGmv = document.getElementById("rngGmv");
+  const rngAov = document.getElementById("rngAov");
+  const rngIntl = document.getElementById("rngIntl");
+  const rngVat = document.getElementById("rngVat");
+  const selBilling = document.getElementById("selBilling");
+  const tbGateways = document.getElementById("tbGateways");
+
+  function fmtUsd(v) {
+    return "$" + Math.round(v).toLocaleString("en-US");
+  }
+
+  function fmtUsd2(v) {
+    return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function recalc() {
+    const G = Number(rngGmv.value);
+    const A = Math.max(1, Number(rngAov.value));
+    const s = Number(rngIntl.value) / 100;
+    const vatRate = Number(rngVat.value) / 100;
+    const mode = selBilling.value;
+    const isSub = mode.indexOf("sub_") === 0 ? 1 : 0;
+    const isSepa = mode.indexOf("_sepa") > 0;
+    const N = G / A;
+
+    // Tax-inclusive gross base factor when MoR collects foreign VAT on international share s
+    const grossMult = 1 + (s * vatRate);
+    const G_gross = G * grossMult;
+
+    document.getElementById("lblGmv").textContent = "$" + G.toLocaleString("en-US") + "/mo";
+    document.getElementById("lblAov").textContent = "$" + A.toLocaleString("en-US");
+    document.getElementById("lblIntl").textContent = Math.round(s * 100) + "%";
+    document.getElementById("lblVat").textContent = Math.round(vatRate * 100) + "%";
+
+    // 1. Creem MoR (3.9% + $0.40; $0 SEPA payout, or max($7, 1%) non-SEPA)
+    const creemTx = 0.039 * G_gross + 0.40 * N;
+    const creemPayout = isSepa ? 0 : Math.max(7.0, 0.01 * Math.max(0, G - creemTx));
+    const fCreem = creemTx + creemPayout;
+
+    // 2. Dodo Payments MoR (4.0% + $0.40 + 1.5% intl + 0.5% sub; $5 payout if net < $1k)
+    const dodoTx = G_gross * (0.04 + 0.015 * s + 0.005 * isSub) + 0.40 * N;
+    const fDodo = dodoTx + ((G - dodoTx) < 1000 ? 5.0 : 0.0);
+
+    // 3. Polar.sh MoR (auto Starter 5%+$0.50 vs Pro $20+3.8%+$0.40, +1.5% intl, +$2.25+0.25% payout)
+    const polarStarter = G_gross * (0.05 + 0.015 * s) + 0.50 * N;
+    const polarPro = 20.0 + G_gross * (0.038 + 0.015 * s) + 0.40 * N;
+    const polarUsePro = polarPro < polarStarter;
+    const polarTx = polarUsePro ? polarPro : polarStarter;
+    const fPolar = polarTx + 2.25 + 0.0025 * Math.max(0, G - polarTx);
+
+    // 4. Paddle MoR (5.0% + $0.50 + ~1.5% localized FX spread on intl share)
+    const fPaddle = G_gross * (0.05 + 0.015 * s) + 0.50 * N;
+
+    // 5. Stripe Managed Payments Standard Post-Promo (3.5% MoR + 2.9%+$0.30 + 1.5% intl + 0.7% Billing)
+    const fSmp = G_gross * (0.064 + 0.015 * s + 0.007 * isSub) + 0.30 * N;
+
+    // 6. Payhip Free + Stripe (5% Payhip on net + Stripe 2.9%+$0.30 + 1.5% intl on gross)
+    const fPayhip = (0.05 * G) + G_gross * (0.029 + 0.015 * s) + 0.30 * N;
+
+    // 7. Gumroad Direct MoR (10%+$0.50 up to $20k, 5% above $20k + 2.9%+$0.30 card)
+    const gumPlat = 0.10 * Math.min(G, 20000) + 0.05 * Math.max(0, G - 20000) + 0.50 * N;
+    const gumCard = 0.029 * G_gross + 0.30 * N;
+    const fGumroad = gumPlat + gumCard;
+
+    const rows = [
+      { name: "Creem MoR (" + (isSepa ? "SEPA $0 payout" : "1%/$7 payout") + ")", fee: fCreem },
+      { name: "Dodo Payments MoR", fee: fDodo },
+      { name: "Polar.sh MoR (" + (polarUsePro ? "Pro $20/mo" : "Starter $0") + ")", fee: fPolar },
+      { name: "Paddle MoR (incl. FX spread)", fee: fPaddle },
+      { name: "Stripe Managed Payments (Post-Promo Std)", fee: fSmp },
+      { name: "Payhip Free (5% + Stripe)", fee: fPayhip },
+      { name: "Gumroad Direct MoR", fee: fGumroad }
+    ];
+
+    rows.sort(function (a, b) { return a.fee - b.fee; });
+
+    while (tbGateways.firstChild) {
+      tbGateways.removeChild(tbGateways.firstChild);
+    }
+
+    rows.forEach(function (r, idx) {
+      const tr = document.createElement("tr");
+      if (idx === 0) {
+        tr.style.background = "rgba(34, 197, 94, 0.10)";
+      }
+      const netMo = G - r.fee;
+      const effPct = (r.fee / G) * 100;
+      const leakYr = r.fee * 12;
+
+      const td1 = document.createElement("td");
+      td1.textContent = (idx === 0 ? "★ " : "") + r.name;
+      if (idx === 0) { td1.style.fontWeight = "700"; }
+
+      const td2 = document.createElement("td");
+      td2.textContent = fmtUsd2(netMo) + "/mo";
+
+      const td3 = document.createElement("td");
+      td3.textContent = effPct.toFixed(2) + "%";
+
+      const td4 = document.createElement("td");
+      td4.textContent = fmtUsd(leakYr) + "/yr";
+
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      tr.appendChild(td4);
+      tbGateways.appendChild(tr);
+    });
+
+    const best = rows[0];
+    const bestNetYr = (G - best.fee) * 12;
+    const saveVsSmp = (fSmp - best.fee) * 12;
+    const saveVsGum = (fGumroad - best.fee) * 12;
+
+    document.getElementById("kpiBestNet").textContent = fmtUsd(bestNetYr) + "/yr";
+    document.getElementById("kpiBestName").textContent = "Top Landed Stack: " + best.name;
+    document.getElementById("kpiSaveSmp").textContent = "+" + fmtUsd(saveVsSmp) + "/yr";
+    document.getElementById("kpiSaveGum").textContent = "+" + fmtUsd(saveVsGum) + "/yr saved vs. Gumroad Direct";
+
+    const intlYr = G * s * 12;
+    const unhedgedVat = intlYr * (vatRate > 0 ? vatRate : 0.20);
+    const alertEl = document.getElementById("divVatAlert");
+    if (s > 0) {
+      alertEl.textContent =
+        "EUR 0 / GBP 0 NON-RESIDENT VAT ALERT: Non-EU/non-UK sellers owe digital VAT from sale #1 (" +
+        fmtUsd(unhedgedVat) + "/yr unhedged VAT exposure on " + fmtUsd(intlYr) +
+        "/yr foreign volume). Using an MoR (or Payhip EU/UK VAT shield) eliminates 8+ quarterly OSS/HMRC filings and saves $1,080–$5,160/yr vs. Stripe Tax Complete.";
+    } else {
+      alertEl.textContent =
+        "DOMESTIC-ONLY MODE (0% Foreign Share): Once you accept your first EU or UK B2C order, statutory non-resident VAT registration triggers at EUR 0 / GBP 0 unless routed via an MoR.";
+    }
+  }
+
+  function setPreset(gmv, aov, intl, vat, mode) {
+    rngGmv.value = String(gmv);
+    rngAov.value = String(aov);
+    rngIntl.value = String(intl);
+    rngVat.value = String(vat);
+    selBilling.value = mode;
+    recalc();
+  }
+
+  document.getElementById("btnM1").addEventListener("click", function () { setPreset(2900, 29, 40, 20, "one_nonsepa"); });
+  document.getElementById("btnM2").addEventListener("click", function () { setPreset(11800, 59, 65, 20, "sub_nonsepa"); });
+  document.getElementById("btnM3").addEventListener("click", function () { setPreset(5000, 30, 75, 25, "sub_nonsepa"); });
+  document.getElementById("btnM4").addEventListener("click", function () { setPreset(38700, 129, 50, 20, "one_sepa"); });
+
+  [rngGmv, rngAov, rngIntl, rngVat, selBilling].forEach(function (el) {
+    el.addEventListener("input", recalc);
+    el.addEventListener("change", recalc);
+  });
+
+  recalc();
+})();
+</script>
+</body>
+</html>

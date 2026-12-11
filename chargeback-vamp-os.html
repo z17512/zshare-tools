@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chargeback & Visa VAMP Defense OS — Offline VAMP Ratio Calculator & CE 3.0 Dossier Kit</title>
+<style>
+  :root {
+    --bg: #0b111e;
+    --panel: #131c30;
+    --panel-alt: #1a2642;
+    --border: #2b3b63;
+    --text: #eef2ff;
+    --muted: #9eb0d8;
+    --accent: #10b981;
+    --blue: #38bdf8;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 64px;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .banner {
+    background: linear-gradient(90deg, #1e3a8a, #0f172a, #064e3b);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    text-align: center;
+    font-size: 0.86rem;
+    color: #a7f3d0;
+    font-weight: 600;
+  }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 44px 0 28px; text-align: center; }
+  .pill {
+    display: inline-block;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 2.32rem;
+    line-height: 1.18;
+    max-width: 960px;
+    margin: 0 auto 16px;
+    letter-spacing: -0.02em;
+  }
+  .subhead {
+    color: var(--muted);
+    font-size: 1.06rem;
+    max-width: 830px;
+    margin: 0 auto 24px;
+  }
+  .hero-cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    transition: transform 0.12s, opacity 0.12s;
+  }
+  .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+  .btn-primary { background: var(--accent); color: #041f16; }
+  .btn-secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 7px 13px; font-size: 0.82rem; border-radius: 6px; }
+
+  .trust-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 24px 0 36px;
+  }
+  .trust-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: left;
+  }
+  .trust-card strong { display: block; font-size: 0.94rem; color: #fff; margin-bottom: 3px; }
+  .trust-card span { font-size: 0.82rem; color: var(--muted); }
+
+  .section-title { font-size: 1.55rem; margin-bottom: 8px; }
+  .section-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+
+  /* Simulator */
+  .sim-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 44px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .preset-btn {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .preset-btn.active { border-color: var(--accent); background: rgba(16, 185, 129, 0.16); color: #fff; }
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 960px) { .sim-grid { grid-template-columns: 1fr; } }
+  .input-panel {
+    background: #0a1020;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 16px;
+  }
+  .field { margin-bottom: 13px; }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #dbeafe;
+  }
+  .field input, .field select {
+    width: 100%;
+    background: #111a30;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 0.9rem;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 780px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: #0a1020;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+  }
+  .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+  .kpi .val { font-size: 1.32rem; font-weight: 800; margin-top: 4px; }
+  .kpi .sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+  .alert-strip {
+    background: #0d162c;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+  }
+  pre {
+    background: #080d19;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    color: #d1fae5;
+    max-height: 290px;
+    overflow: auto;
+    white-space: pre-wrap;
+  }
+
+  .card-section { margin-bottom: 46px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 0.87rem;
+  }
+  th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: var(--panel-alt); color: #fff; font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .step-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .step-num {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+  }
+  .step-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  .step-card p { font-size: 0.87rem; color: var(--muted); }
+
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 18px; }
+  .price-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .price-card.popular { border: 2px solid var(--accent); box-shadow: 0 0 32px rgba(16, 185, 129, 0.16); }
+  .pop-tag {
+    position: absolute;
+    top: -12px;
+    right: 20px;
+    background: var(--accent);
+    color: #041f16;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 3px 11px;
+    border-radius: 99px;
+    text-transform: uppercase;
+  }
+  .price-tier { font-size: 1.12rem; font-weight: 700; margin-bottom: 6px; }
+  .price-amt { font-size: 2.4rem; font-weight: 800; margin-bottom: 4px; }
+  .price-amt span { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+  .price-desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+  .price-list { list-style: none; margin-bottom: 22px; }
+  .price-list li { font-size: 0.86rem; margin-bottom: 9px; padding-left: 20px; position: relative; }
+  .price-list li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+
+  .legal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 850px) { .legal-grid { grid-template-columns: 1fr; } }
+  .legal-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; font-size: 0.84rem; color: var(--muted); }
+  .legal-box h3 { color: var(--text); font-size: 1rem; margin-bottom: 8px; }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 18, 0.82);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--accent); border-radius: 14px; max-width: 560px; width: 100%; padding: 26px; }
+  .modal h3 { font-size: 1.25rem; margin-bottom: 8px; }
+  .modal p { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
+  .checkout-box { background: #080d1a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.83rem; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div class="banner">
+  Zero Stripe OAuth · Zero Shopify App Permissions · 100% Client-Side VAMP & CE 3.0 Actuarial Engine (Zero PII leaves your browser)
+</div>
+
+<div class="container">
+  <header>
+    <div class="pill">VISA VAMP 1.50% ENFORCEMENT LIVE (APRIL 1, 2026) · STRIPE 0.50% NON-COMPLIANT TRIGGER & TC40+TC15 DOUBLE-COUNT</div>
+    <h1>Stop Handing 25% of Recovered Revenue to Black-Box Chargeback Apps.</h1>
+    <p class="subhead">
+      Audit your real <strong>Visa VAMP TC40 + TC15 double-count ratio</strong>, calculate exact RDR-vs-Fight AOV break-even cutoffs, and assemble deterministic <strong>Visa CE 3.0 & Reason Code 13.1 evidence dossiers</strong> offline—one flat purchase, zero billing-descriptor lock-in.
+    </p>
+    <div class="hero-cta-row">
+      <button class="btn btn-primary" onclick="document.getElementById('sim-anchor').scrollIntoView({behavior:'smooth'})">Run Free VAMP & CE 3.0 Calculator ↓</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('pricing-anchor').scrollIntoView({behavior:'smooth'})">See Flat-Fee OS Tiers ($29 / $59 / $129)</button>
+    </div>
+
+    <div class="trust-strip">
+      <div class="trust-card">
+        <strong>0% Revenue Share Forever</strong>
+        <span>Replace 20%–25% contingency "cherry-pick taxes" (~$8,000/yr on $6.5k/mo disputes) with a $59 flat kit.</span>
+      </div>
+      <div class="trust-card">
+        <strong>TC40 + TC15 Double-Count Guard</strong>
+        <span>Models exact numerator inflation when unintercepted TC40 fraud warnings escalate into TC15 disputes.</span>
+      </div>
+      <div class="trust-card">
+        <strong>Stripe 0.50% / 0.75% Reserve Radar</strong>
+        <span>Tracks both Visa's 1.50% network fine line and Stripe/Shopify's 0.50%–0.75% payout-hold triggers.</span>
+      </div>
+      <div class="trust-card">
+        <strong>Deterministic CE 3.0 + 13.1 Dossiers</strong>
+        <span>Ready-to-stage Notion OS + JSON templates for 2-prior-order fingerprint shifts & custom-build backlogs.</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTERACTIVE VISA VAMP & CE 3.0 SIMULATOR -->
+  <section id="sim-anchor" class="sim-box">
+    <h2 class="section-title">Interactive Visa VAMP 2026, Rolling-Reserve & CE 3.0 Survival Simulator</h2>
+    <p class="section-sub">Load a real merchant scenario or enter your monthly Visa CNP metrics to compute live headroom, agency-vs-in-house net savings, and your exact representment dossier checklist.</p>
+
+    <div class="toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">Merchant Presets:</span>
+        <button class="preset-btn active" id="vbtn-hybrid" onclick="loadVampPreset('hybrid')">1. Shopify + Stripe Sub ($6.5k/mo Bleed)</button>
+        <button class="preset-btn" id="vbtn-custom" onclick="loadVampPreset('custom')">2. 8-Week Custom Build Backlog (400 tx/mo)</button>
+        <button class="preset-btn" id="vbtn-saas" onclick="loadVampPreset('saas')">3. High-Volume SaaS TC40 Double-Count</button>
+      </div>
+      <div>
+        <select id="regionRule" onchange="calcVamp()" style="background:#0a1020;color:#fff;border:1px solid var(--border);padding:7px 11px;border-radius:7px;font-size:0.83rem;">
+          <option value="0.015">US / EU / UK / CA / AP (1.50% Visa Excessive Limit)</option>
+          <option value="0.022">CEMEA Region (2.20% Visa Excessive Limit)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sim-grid">
+      <div class="input-panel">
+        <div class="field">
+          <label><span>Monthly Settled Visa CNP Count (TC05)</span><span id="lbl-tc05"></span></label>
+          <input type="number" id="in-tc05" min="50" step="50" value="8200" oninput="calcVamp()">
+        </div>
+        <div class="field">
+          <label><span>Monthly Early Fraud Warnings (TC40)</span><span id="lbl-tc40"></span></label>
+          <input type="number" id="in-tc40" min="0" step="1" value="34" oninput="calcVamp()">
+        </div>
+        <div class="field">
+          <label><span>Monthly Formal Disputes Filed (TC15)</span><span id="lbl-tc15"></span></label>
+          <input type="number" id="in-tc15" min="0" step="1" value="80" oninput="calcVamp()">
+        </div>
+        <div class="field">
+          <label><span>TC40→TC15 Double-Counted Overlap (tx)</span></label>
+          <input type="number" id="in-overlap" min="0" step="1" value="24" oninput="calcVamp()">
+        </div>
+        <div class="field">
+          <label><span>Average Disputed Order Value — AOV ($)</span></label>
+          <input type="number" id="in-aov" min="5" step="1" value="81.25" oninput="calcVamp()">
+        </div>
+        <div class="field">
+          <label><span>Processor Dispute Fee Structure</span></label>
+          <select id="in-fee" onchange="calcVamp()">
+            <option value="15_15">Stripe US ($15 Received + $15 Countered if Lost)</option>
+            <option value="15_0">Shopify Payments ($15 Flat Dispute Fee)</option>
+            <option value="25_0">High-Risk Acquirer ($25 Flat Dispute Fee)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label><span>Dominant Dispute Profile</span></label>
+          <select id="in-profile" onchange="calcVamp()">
+            <option value="hybrid">60% Delivered INR + 40% Repeat Sub Renewal</option>
+            <option value="backlog">Made-to-Order >8-Week Lead Time (Visa 13.1)</option>
+            <option value="ce3">SaaS Friendly Fraud (Visa 10.4 Card-Absent)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="lbl">True Visa VAMP Ratio</div>
+            <div class="val" id="out-ratio">0.00%</div>
+            <div class="sub" id="out-bps">Includes double-count</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Stripe 0.50% / 0.75% Buffer</div>
+            <div class="val" id="out-buffer">0 tx</div>
+            <div class="sub" id="out-buffer-sub">To 0.75% credit review</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Annual Gross Bleed</div>
+            <div class="val" id="out-bleed" style="color:var(--red);">$0</div>
+            <div class="sub" id="out-bleed-sub">Principal + processor fees</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Saved vs 25% Agency</div>
+            <div class="val" id="out-saved" style="color:var(--accent);">$0/yr</div>
+            <div class="sub">Zero 25% recovery tax + RDR</div>
+          </div>
+        </div>
+
+        <div class="alert-strip" id="out-verdict"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <strong style="font-size:0.86rem;">Auto-Assembled CE 3.0 / Visa 13.1 Representment & Break-Even Dossier:</strong>
+          <button class="btn btn-secondary btn-sm" onclick="copyDossier()">Copy Dossier Checklist</button>
+        </div>
+        <pre id="out-dossier"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 30-SECOND QUICKSTART -->
+  <section class="card-section">
+    <h2 class="section-title">30-Second Zero-Config Quickstart</h2>
+    <p class="section-sub">Works immediately on free Notion + any desktop browser without granting third-party OAuth access to your Stripe or Shopify store.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">STEP 1 · 0–10 SECONDS</span>
+        <h3>Open Offline VAMP Actuarial Calculator</h3>
+        <p>Unzip the kit and open <code>vamp-calculator.html</code> locally (zero network calls, zero customer PII uploaded). Load the bundled 1,500-order DTC/SaaS sample CSV or type your 30-day counts.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">STEP 2 · 10–20 SECONDS</span>
+        <h3>Lock RDR Auto-Deflect vs. Fight Cutoffs</h3>
+        <p>Spot exact AOV break-even thresholds (e.g. orders under $42 without CE 3.0 history lose money even when countered) plus the US 5th-to-5th reporting window lag before a rolling reserve hits.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">STEP 3 · 20–30 SECONDS</span>
+        <h3>Duplicate Notion OS & Stage CE 3.0 Brief</h3>
+        <p>Click <strong>Duplicate to Notion</strong>, pick Reason Code <code>10.4</code> (Friendly Fraud) or <code>13.1</code> (Agreed Future Delivery Date), and export a merged &lt;4.5 MB PDF dossier ready for <code>submit=false</code> staging.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPETITOR TEAR-DOWN -->
+  <section class="card-section">
+    <h2 class="section-title">Why Founders Ditch 25% Contingency Apps & Black-Box Automation</h2>
+    <p class="section-sub">Grounded in public merchant pricing pages and verified 1–3 star merchant reviews (December 2026).</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Alternative</th>
+          <th>Real Pricing Anchor</th>
+          <th>Verified Merchant Complaints & Hidden Traps</th>
+          <th>VAMP Defense OS Flat-Fee Advantage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Chargeflow</strong></td>
+          <td>25% of recovered revenue + $29/alert (<a href="https://www.chargeflow.io/pricing" target="_blank" rel="noopener">Official Pricing</a>)</td>
+          <td>Merchants report ~25% cut taken on straightforward delivered-INR wins (~$8,000/yr on $6.5k/mo disputes), generic AI templates losing winnable cases (<a href="https://apps.shopify.com/chargeflow/reviews?page=4" target="_blank" rel="noopener">Shopify 1★ Reviews</a>), and won disputes <strong>still counting 100% toward Visa VAMP</strong>.</td>
+          <td><strong>Keep 100% of Recovered Revenue:</strong> Deterministic CE 3.0 two-prior-order templates + RDR threshold math so you never fight VAMP-inflating losers.</td>
+        </tr>
+        <tr>
+          <td><strong>Disputifier / Chargeblast</strong></td>
+          <td>20% win fee + $17–$29 per RDR/Ethoca alert (<a href="https://apps.shopify.com/disputifier" target="_blank" rel="noopener">Shopify Listing</a>)</td>
+          <td>1-star reviews document billing-descriptor lock-in blocking merchant offboarding and unexpected post-cancellation alert charges (<a href="https://apps.shopify.com/disputifier/reviews?ratings%5B%5D=1&page=1" target="_blank" rel="noopener">1★ Review Log</a>).</td>
+          <td><strong>Zero MID / Descriptor Lock-In:</strong> Runs 100% offline + inside your own Notion workspace. We never touch your Stripe OAuth or descriptor.</td>
+        </tr>
+        <tr>
+          <td><strong>Stripe Radar Per-Tx + Appeals</strong></td>
+          <td>Per-screened-tx fee + $15 received + $15 countered/appeal (<a href="https://docs.stripe.com/disputes/monitoring-programs" target="_blank" rel="noopener">Stripe Docs</a>)</td>
+          <td>Card-testing enumeration attacks trigger surprise 4–5 figure Radar bills (<a href="https://www.reddit.com/r/stripe/comments/1ciu0mx/stripe_drastically_overcharged_me_for_radar_fees/" target="_blank" rel="noopener">r/stripe</a>), while countering $25–$35 renewals burns double fees.</td>
+          <td><strong>Pre-Dispute Actuarial Cutoff Engine:</strong> Calculates exact AOV break-even and flags 20% enumeration ratio spikes early.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3-TIER HORMOZI PRICING -->
+  <section id="pricing-anchor" class="card-section">
+    <h2 class="section-title">Pay Once. Defend Every Checkout & Subscription Renewal In-House.</h2>
+    <p class="section-sub">Instant access via Merchant of Record (Creem / Dodo Payments / Payhip) — pays for itself on your very first saved dispute.</p>
+
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div>
+          <div class="price-tier">Starter · Solo Store Shield</div>
+          <div class="price-amt">$29 <span>one-time</span></div>
+          <div class="price-desc">For 1 indie SaaS founder or Shopify store auditing VAMP headroom.</div>
+          <ul class="price-list">
+            <li>Offline Visa VAMP 2026 & TC40+TC15 Double-Count HTML Calculator</li>
+            <li>Fight-vs-Refund / RDR Break-Even AOV Cutoff Matrix</li>
+            <li>Core Notion Dispute Tracker + 5 High-Win Evidence Templates (10.4, 13.1, 13.3, 13.6, 4853)</li>
+            <li>Shopify / Stripe Rolling-Reserve Underwriter Reply Playbook</li>
+            <li>Solo License (1 merchant storefront / Stripe account)</li>
+          </ul>
+        </div>
+        <button class="btn btn-secondary" onclick="openModal('Starter: Solo Store Shield ($29)', 29)">Select Starter — $29</button>
+      </div>
+
+      <div class="price-card popular">
+        <div class="pop-tag">Most Popular · Saves ~$660/mo vs 25% Apps</div>
+        <div>
+          <div class="price-tier">Pro · Full VAMP & CE 3.0 Defense OS</div>
+          <div class="price-amt">$59 <span>one-time</span></div>
+          <div class="price-desc">Complete multi-store Notion OS + Stripe Sigma SQL & CE 3.0 evidence assembler.</div>
+          <ul class="price-list">
+            <li><strong>Everything in Starter ($29)</strong>, plus:</li>
+            <li><strong>Stripe Sigma SQL & Local Python CSV Matcher:</strong> Auto-finds 2+ undisputed orders (120–365d) matching IP/Device ID for Visa CE 3.0 liability shift</li>
+            <li><strong>Custom-Build & Pre-Order 13.1 Shield:</strong> Cart checkbox liquid snippet + timestamped order-attribute proof packet</li>
+            <li><strong>Stripe API <code>submit=false</code> Staging Script:</strong> Merge &lt;4.5 MB PDF dossiers without overwriting Stripe's native CE 3.0 fields</li>
+            <li>12 Months of Visa VAMP / Mastercard ECP Rule Updates (up to 15 team seats)</li>
+          </ul>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('Pro: Full VAMP & CE 3.0 Defense OS ($59)', 59)">Get Pro Defense OS — $59</button>
+      </div>
+
+      <div class="price-card">
+        <div>
+          <div class="price-tier">Agency & Fractional CFO White-Label</div>
+          <div class="price-amt">$129 <span>one-time</span></div>
+          <div class="price-desc">For e-commerce agencies, high-risk payment consultants & multi-brand operators.</div>
+          <ul class="price-list">
+            <li><strong>Everything in Pro ($59)</strong> with Unlimited Internal Team Seats</li>
+            <li><strong>Full Commercial White-Label Rights:</strong> Rebrand VAMP audit PDFs & CE 3.0 representment packets for unlimited paying clients</li>
+            <li>Multi-MID Descriptor & Acquirer Portfolio Monitoring Workbook</li>
+            <li>90-Day Rolling-Reserve Release & Underwriter Escalation Dossier Kit</li>
+            <li>Lifetime Card-Network Threshold Updates + Client Retainer SOW</li>
+          </ul>
+        </div>
+        <button class="btn btn-secondary" onclick="openModal('Agency White-Label Defense Vault ($129)', 129)">Get Agency White-Label — $129</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DUAL-TIER LICENSE MATRIX -->
+  <section class="card-section">
+    <h2 class="section-title">Dual-Tier Source-Available & Commercial White-Label License</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>License Dimension</th>
+          <th>$29 Starter (Solo)</th>
+          <th>$59 Pro (Team / Multi-Store)</th>
+          <th>$129 Agency White-Label</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Permitted Entities</strong></td>
+          <td>1 merchant storefront / 1 Stripe MID</td>
+          <td>Unlimited wholly-owned brand stores / MIDs (up to 15 internal seats)</td>
+          <td>Unlimited external paying client stores & dispute-management retainers</td>
+        </tr>
+        <tr>
+          <td><strong>Code & Template Customization</strong></td>
+          <td>Full local HTML/JS/CSV customization</td>
+          <td>Full internal workflow & private repo integration</td>
+          <td>White-label client PDF dossiers & underwriter audit reports under your brand</td>
+        </tr>
+        <tr>
+          <td><strong>Anti-Resale Boundary</strong></td>
+          <td colspan="3">Zero telemetry or DRM. Reselling, open-sourcing, or redistributing the master Notion OS or raw calculator package itself as a competing template/SaaS is prohibited.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- DISCLAIMERS & REFUND POLICY -->
+  <section class="card-section legal-grid">
+    <div class="legal-box">
+      <h3>Operational Toolkit Only — Non-Legal & Card-Network Disclaimer</h3>
+      <p>
+        <code>Chargeback & Visa VAMP Defense OS</code> provides operational estimation models, offline CSV reconciliation scripts, and evidence-formatting templates. Nothing herein constitutes legal advice, certified accounting advice, or formal acquirer compliance consulting. Independent product: <strong>not</strong> affiliated with or endorsed by Visa Inc., Mastercard, Stripe, Inc., or Shopify Inc. Card network thresholds and acquirer reporting windows change periodically; use of these tools does not guarantee specific dispute win rates or waiver of processor assessments.
+      </p>
+    </div>
+    <div class="legal-box">
+      <h3>7-Day Verifiable Defect Refund Policy</h3>
+      <p>
+        Because this package delivers immediate, unencrypted access to offline HTML/JS calculators, Python/SQL scripts, and duplicable Notion workspaces with zero DRM, we do not offer "change-of-mind" refunds after download or workspace access. You are protected by our <strong>7-Day Technical Parity Guarantee</strong>: duplicate purchases, missing advertised deliverables, or any reproducible calculator/script defect unpatched within 48 business hours qualifies for a <strong>100% full refund</strong> within 7 calendar days.
+      </p>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="vampModal">
+  <div class="modal">
+    <h3>Instant Digital Checkout</h3>
+    <p>Delivered immediately via Merchant of Record with automatic VAT/GST invoice and Notion duplication key.</p>
+    <div class="checkout-box">
+      <div><strong>Selected Tier:</strong> <span id="vModalTier"></span></div>
+      <div><strong>One-Time Price:</strong> $<span id="vModalPrice"></span> USD (0% revenue share)</div>
+      <div style="margin-top:6px;color:#a7f3d0;">Includes: Offline VAMP HTML Engine + Notion Defense OS + CE 3.0 SQL/CSV Matcher</div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close Preview</button>
+      <a id="vModalCheckout" class="btn btn-primary btn-sm" href="https://payhip.com/b/CSIA5" target="_blank" rel="noopener" onclick="closeModal()">Proceed to Instant Checkout →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const VAMP_PRESETS = {
+  hybrid: { tc05: 8200, tc40: 34, tc15: 80, overlap: 24, aov: 81.25, fee: '15_15', profile: 'hybrid' },
+  custom: { tc05: 400, tc40: 1, tc15: 3, overlap: 1, aov: 240.00, fee: '15_0', profile: 'backlog' },
+  saas:   { tc05: 14500, tc40: 135, tc15: 110, overlap: 72, aov: 49.00, fee: '15_15', profile: 'ce3' }
+};
+
+function loadVampPreset(key) {
+  const p = VAMP_PRESETS[key];
+  document.getElementById('in-tc05').value = p.tc05;
+  document.getElementById('in-tc40').value = p.tc40;
+  document.getElementById('in-tc15').value = p.tc15;
+  document.getElementById('in-overlap').value = p.overlap;
+  document.getElementById('in-aov').value = p.aov;
+  document.getElementById('in-fee').value = p.fee;
+  document.getElementById('in-profile').value = p.profile;
+  ['hybrid','custom','saas'].forEach(k => {
+    document.getElementById('vbtn-' + k).classList.toggle('active', k === key);
+  });
+  calcVamp();
+}
+
+function calcVamp() {
+  const tc05 = Math.max(1, parseInt(document.getElementById('in-tc05').value || '1', 10));
+  const tc40 = Math.max(0, parseInt(document.getElementById('in-tc40').value || '0', 10));
+  const tc15 = Math.max(0, parseInt(document.getElementById('in-tc15').value || '0', 10));
+  const overlap = Math.min(Math.min(tc40, tc15), Math.max(0, parseInt(document.getElementById('in-overlap').value || '0', 10)));
+  const aov = Math.max(1, parseFloat(document.getElementById('in-aov').value || '50'));
+  const visaLimit = parseFloat(document.getElementById('regionRule').value);
+  const feeCode = document.getElementById('in-fee').value;
+  const profile = document.getElementById('in-profile').value;
+
+  const baseFee = feeCode === '25_0' ? 25 : 15;
+  const counterLostFee = feeCode === '15_15' ? 15 : 0;
+
+  // Official Visa VAMP numerator = TC40 + TC15 (double-counting overlap!)
+  const vampNum = tc40 + tc15;
+  const vampRatio = vampNum / tc05;
+  const uniqueRatio = Math.max(0, vampNum - overlap) / tc05;
+  const doubleCountBps = Math.round((vampRatio - uniqueRatio) * 10000);
+
+  // Stripe 0.50% non-compliant (when count >= 5) & 0.75% credit review
+  const stripe050Cap = Math.floor(tc05 * 0.005);
+  const stripe075Cap = Math.floor(tc05 * 0.0075);
+  const visaCap = Math.floor(tc05 * visaLimit);
+  const disputeOnlyRate = tc15 / tc05;
+  const buffer075 = stripe075Cap - tc15;
+  const bufferVamp050 = stripe050Cap - vampNum;
+
+  // Bleed & Agency comparison math
+  const monthlyPrincipal = tc15 * aov;
+  const estWinRate = profile === 'hybrid' ? 0.41 : (profile === 'backlog' ? 0.25 : 0.35);
+  const agencyGrossRecovered = monthlyPrincipal * estWinRate;
+  const agency25CutYr = agencyGrossRecovered * 0.25 * 12;
+  const lostCount = tc15 * (1 - estWinRate);
+  const monthlyFees = (tc15 * baseFee) + (lostCount * counterLostFee);
+  const visaFinePerTx = (vampRatio >= visaLimit && vampNum >= 1500) ? 8 : (vampRatio >= 0.005 && vampNum >= 5 ? 4 : 0);
+  const monthlyVampExposure = vampRatio >= visaLimit ? vampNum * 8 : 0;
+  const annualGrossBleed = (monthlyPrincipal + monthlyFees + monthlyVampExposure) * 12;
+
+  // In-house CE 3.0 + RDR pre-dispute deflection boost (saves 25% cut + avoids counter fees on low-AOV losers)
+  const rdrSavedFeesYr = (lostCount * 0.5 * counterLostFee) * 12;
+  const totalInHouseAdvantageYr = Math.round(agency25CutYr + rdrSavedFeesYr);
+
+  // Break-even AOV where fighting without CE 3.0 (at 22% sub win rate) has negative expected value
+  const lowWinProb = 0.22;
+  const breakEvenAov = counterLostFee > 0 ? ((1 - lowWinProb) * counterLostFee / lowWinProb) : (baseFee / lowWinProb);
+
+  const ratioEl = document.getElementById('out-ratio');
+  ratioEl.textContent = (vampRatio * 100).toFixed(2) + '%';
+  ratioEl.style.color = vampRatio >= visaLimit ? 'var(--red)' : (vampRatio >= 0.005 && vampNum >= 5 ? 'var(--amber)' : 'var(--accent)');
+  document.getElementById('out-bps').textContent = `+${doubleCountBps} bps from ${overlap} double-counted tx`;
+
+  const bufEl = document.getElementById('out-buffer');
+  bufEl.textContent = (buffer075 >= 0 ? `+${buffer075} tx` : `${buffer075} tx`);
+  bufEl.style.color = buffer075 < 0 ? 'var(--red)' : (bufferVamp050 < 0 ? 'var(--amber)' : 'var(--accent)');
+  document.getElementById('out-buffer-sub').textContent = `Dispute rate ${(disputeOnlyRate*100).toFixed(2)}% | Visa cap ${visaCap} tx`;
+
+  document.getElementById('out-bleed').textContent = '$' + Math.round(annualGrossBleed).toLocaleString();
+  document.getElementById('out-bleed-sub').textContent = `$${Math.round(monthlyPrincipal).toLocaleString()}/mo principal + $${Math.round(monthlyFees).toLocaleString()}/mo fees`;
+  document.getElementById('out-saved').textContent = '$' + totalInHouseAdvantageYr.toLocaleString() + '/yr';
+
+  // Verdict banner
+  const verdictEl = document.getElementById('out-verdict');
+  if (vampRatio >= visaLimit) {
+    verdictEl.style.borderLeftColor = 'var(--red)';
+    verdictEl.innerHTML = `<strong>CRITICAL — ABOVE ${(visaLimit*100).toFixed(2)}% VISA VAMP EXCESSIVE CEILING:</strong> Your numerator (${vampNum} = ${tc40} TC40 + ${tc15} TC15) exceeds the ${visaCap}-tx threshold. Remember: winning standard chargebacks does NOT remove them from VAMP—deploy Verifi RDR pre-dispute auto-refunds on orders under $${Math.max(35, Math.round(breakEvenAov))} and file Visa CE 3.0 on repeat subscribers immediately.`;
+  } else if ((vampRatio >= 0.005 && vampNum >= 5) || disputeOnlyRate >= 0.0075) {
+    verdictEl.style.borderLeftColor = 'var(--amber)';
+    verdictEl.innerHTML = `<strong>WARNING — STRIPE 0.50% VAMP / 0.75% ROLLING-RESERVE TRIGGER ZONE:</strong> Below Visa's 1.50% network ceiling, but ${vampNum} VAMP events (${(vampRatio*100).toFixed(2)}%) breaches Stripe's <code>>=5 count & >=0.50%</code> non-compliant threshold (and ${(disputeOnlyRate*100).toFixed(2)}% dispute rate triggers underwriter reserve review). Expect a 20%–30% 90-day rolling reserve unless you deflect ${Math.abs(Math.min(0, bufferVamp050)) + 1} events via RDR/CE 3.0.`;
+  } else {
+    verdictEl.style.borderLeftColor = 'var(--accent)';
+    verdictEl.innerHTML = `<strong>HEALTHY HEADROOM:</strong> VAMP ratio is ${(vampRatio*100).toFixed(2)}% with +${buffer075} disputes of buffer before the 0.75% underwriter review line. Keep auto-accept / RDR active below $${Math.round(breakEvenAov)} AOV for non-CE3 guests.`;
+  }
+
+  // Dynamic Dossier Output
+  let dossier = '';
+  if (profile === 'backlog') {
+    dossier = `[VISA REASON CODE 13.1 — MADE-TO-ORDER / >8-WEEK BACKLOG DEFENSE DOSSIER]
+1. Fatal Auth Trap Check: Standard Shopify card auth expires in 7 days (Plus = 30 days). Do NOT disable capture on 56-day builds; switch high-lead SKUs to 30% checkout deposit + vaulted balance 48h pre-ship.
+2. Affirmative Future-Delivery Proof (Flips 13.1 from Auto-Loss to Win):
+   - Cart/Checkout Mandatory Checkbox Attribute: attributes[Agreed_Ship_Window] = "Est. ship YYYY-MM-DD"
+   - Order Confirmation Email Line 1 echoing exact agreed future ship date
+   - Bi-weekly production milestone log sent prior to dispute filing date
+3. Underwriter 5-Line Payout-Hold Response Table:
+   - Total Unfulfilled: [X] | Inside Stated 8-Wk Window: [Y] | Overdue: [Z]
+   - Weekly Ship Throughput: [N/wk] | Exact Zero-Overdue Date: [YYYY-MM-DD]`;
+  } else if (profile === 'ce3') {
+    dossier = `[VISA COMPELLING EVIDENCE 3.0 (CE 3.0) — REASON CODE 10.4 LIABILITY SHIFT DOSSIER]
+1. Eligibility Gate (Removes TC40 from VAMP Numerator!):
+   - Locate >= 2 prior undisputed Visa CNP transactions settled 120 to 365 calendar days before dispute date.
+2. Mandatory 2-of-4 Fingerprint Match Across Disputed + Both Historical Orders:
+   - [REQUIRED >=1 CORE]: Exact Customer IP Address OR Device ID / Fingerprint
+   - [PLUS >=1 SECOND]: Customer Account Login ID/Email OR Shipping/Billing Street Address
+3. Stripe Submission Guardrail:
+   - Merge carrier/login logs into ONE PDF <= 4.5 MB.
+   - Stage via Stripe API with submit=false first; NEVER overwrite Stripe's native pre-populated CE 3.0 transaction ID fields with free-text notes.`;
+  } else {
+    dossier = `[HYBRID SHOPIFY + STRIPE SUBSCRIPTION P&L & VAMP SPLIT PLAYBOOK]
+1. Unit-Economics Reality on $${Math.round(monthlyPrincipal).toLocaleString()}/mo Disputes (${tc15} cases @ $${aov.toFixed(2)} AOV):
+   - 25% Contingency Agency takes ~$${Math.round(agency25CutYr/12).toLocaleString()}/mo ($${Math.round(agency25CutYr).toLocaleString()}/yr) cherry-picking delivered INR scans, while all ${tc15} disputes STILL count 100% against your VAMP ratio!
+2. Optimal Two-Lane Routing:
+   - Lane A (RDR / Auto-Accept Cutoff < $${Math.max(35, Math.round(breakEvenAov))}): Auto-deflect thin-evidence guest renewals upstream via Verifi RDR to keep them OUT of TC15 & save $${counterLostFee} lost-counter fees.
+   - Lane B (In-House High-Evidence Fight >= $${Math.max(35, Math.round(breakEvenAov))}):
+     * Delivered INR: Carrier POD PDF (ZIP/GPS) + AVS/CVV match + pre-dispute comms.
+     * Repeat Subscribers (2+ settled charges 120-365d old): File deterministic Visa CE 3.0 packet (0% agency cut).`;
+  }
+  document.getElementById('out-dossier').textContent = dossier;
+}
+
+function copyDossier() {
+  const txt = document.getElementById('out-dossier').textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt);
+}
+
+const CHECKOUT_URLS = {
+  29: "https://payhip.com/b/CSIA5",
+  59: "https://payhip.com/b/O0nev",
+  129: "https://payhip.com/b/bH5S0"
+};
+
+function openModal(tier, price) {
+  document.getElementById('vModalTier').textContent = tier;
+  document.getElementById('vModalPrice').textContent = price;
+  document.getElementById('vModalCheckout').href = CHECKOUT_URLS[price] || CHECKOUT_URLS[59];
+  document.getElementById('vampModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('vampModal').classList.remove('open');
+}
+
+loadVampPreset('hybrid');
+</script>
+</body>
+</html>
