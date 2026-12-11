@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://z17512.github.io/zshare-tools/sitemap.xml
