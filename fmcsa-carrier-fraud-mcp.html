@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+<link rel="canonical" href="https://z17512.github.io/zshare-tools/fmcsa-carrier-fraud-mcp.html">
+<title>FMCSA &amp; Motus Chameleon Carrier Fraud Radar MCP &amp; Offline CLI</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131b31;
+    --panel-alt: #19233f;
+    --border: #2a3963;
+    --text: #e8eefc;
+    --muted: #9fb0d6;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .badge {
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.12); color: var(--accent); border: 1px solid rgba(56,189,248,0.35);
+  }
+  .badge.green { background: rgba(16,185,129,0.12); color: var(--green); border-color: rgba(16,185,129,0.35); }
+  .badge.amber { background: rgba(245,158,11,0.12); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+  h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.18; margin: 0 0 12px; }
+  .sub { color: var(--muted); font-size: 17px; max-width: 860px; margin: 0 0 24px; }
+  .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+  @media (max-width: 880px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+  }
+  .card h2, .card h3 { margin-top: 0; }
+  .preset-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .btn-preset {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .btn-preset.active, .btn-preset:hover { border-color: var(--accent); color: var(--accent); }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  input, select {
+    width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0e1528; color: var(--text); font-size: 14px;
+  }
+  .score-box {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px; border-radius: 12px; background: var(--panel-alt); border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .score-num { font-size: 42px; font-weight: 800; line-height: 1; }
+  .verdict-pill { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 8px; }
+  .v-block { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid var(--red); }
+  .v-hold { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid var(--amber); }
+  .v-pass { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid var(--green); }
+  .alert-list { list-style: none; padding: 0; margin: 0 0 16px; }
+  .alert-list li {
+    padding: 9px 12px; margin-bottom: 8px; border-radius: 8px; font-size: 13px;
+    background: rgba(15,23,42,0.75); border-left: 3px solid var(--accent);
+  }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .kpi { background: #0e1528; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .kpi .k-label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .kpi .k-val { font-size: 20px; font-weight: 800; color: var(--green); margin-top: 4px; }
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+  @media (max-width: 880px) { .tiers { grid-template-columns: 1fr; } }
+  .tier {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tier.featured { border: 2px solid var(--accent); box-shadow: 0 0 28px rgba(56,189,248,0.14); }
+  .price { font-size: 34px; font-weight: 800; margin: 8px 0; }
+  .price span { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .tier ul { padding-left: 18px; color: var(--muted); font-size: 14px; margin: 12px 0 20px; }
+  .tier li { margin-bottom: 7px; }
+  .cta-btn {
+    display: block; text-align: center; text-decoration: none; font-weight: 700; font-size: 15px;
+    padding: 12px 16px; border-radius: 10px; background: var(--accent); color: #06101e;
+  }
+  .cta-btn.secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+  pre {
+    background: #080d1a; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    overflow-x: auto; font-size: 12.5px; color: #cbd5e1;
+  }
+  .section-gap { margin-top: 28px; }
+  .fineprint { font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge-row">
+    <span class="badge green">100% Client-Side Sandbox · Zero Carrier Data Uploaded</span>
+    <span class="badge">Offline Unittest: 100% PASS</span>
+    <span class="badge">6/6 US DOT &amp; FMCSA Live APIs HTTP 200</span>
+    <span class="badge amber">MCP Loopback Server (4 Tools) Included</span>
+  </div>
+  <h1>FMCSA &amp; Motus Chameleon Carrier Fraud Radar (MCP Server + Offline Python CLI)</h1>
+  <p class="sub">
+    Screen USDOT / MC carriers for chameleon address &amp; VOIP clusters, &lt;90-day double-brokering authority flags, underinsured or expiring BMC-35/BIPD policies, and roadside VIN migration — without $4,080–$6,180/yr Highway, RMIS, or MyCarrierPortal annual lock-in.
+  </p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Interactive Carrier Fraud &amp; Double-Broker Sandbox</h3>
+      <div class="preset-btns" id="presetBar"></div>
+      <div class="form-grid">
+        <div>
+          <label for="inName">Carrier Legal / DBA Name</label>
+          <input id="inName" type="text" value="Apex Rapid Transit LLC">
+        </div>
+        <div>
+          <label for="inDot">USDOT / MC Identifier</label>
+          <input id="inDot" type="text" value="USDOT 4291840 / MC-1684920">
+        </div>
+        <div>
+          <label for="inAge">Active MC Authority Age (Days)</label>
+          <input id="inAge" type="number" min="0" max="15000" value="24">
+        </div>
+        <div>
+          <label for="inShared">Shared Address / VOIP OOS Entity Hits</label>
+          <input id="inShared" type="number" min="0" max="50" value="3">
+        </div>
+        <div>
+          <label for="inBipd">BIPD Insurance On File (USD)</label>
+          <input id="inBipd" type="number" min="0" step="50000" value="750000">
+        </div>
+        <div>
+          <label for="inExp">Days Until BMC-35 / BIPD Cancellation</label>
+          <input id="inExp" type="number" min="0" max="365" value="11">
+        </div>
+        <div>
+          <label for="inVin">24-Mo Inspected VIN Overlap w/ Prior OOS (%)</label>
+          <input id="inVin" type="number" min="0" max="100" value="67">
+        </div>
+        <div>
+          <label for="inInspRatio">Annual Inspections per Power Unit</label>
+          <input id="inInspRatio" type="number" min="0" max="10" step="0.05" value="0.18">
+        </div>
+        <div>
+          <label for="inOos">Vehicle Out-of-Service (OOS) Rate (%)</label>
+          <input id="inOos" type="number" min="0" max="100" step="0.1" value="42.0">
+        </div>
+        <div>
+          <label for="inComp">Compare Against Legacy Annual Portal</label>
+          <select id="inComp">
+            <option value="5400">Highway Mid-Broker Tier (~$5,400/yr)</option>
+            <option value="4080">Truckstop RMIS Lite ($4,080/yr)</option>
+            <option value="6180">Descartes MyCarrierPortal ($6,180/yr)</option>
+            <option value="2400">Carrier411 + Manual VIN Checks ($2,400/yr)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Deterministic Triage Output &amp; Cost Savings</h3>
+      <div class="score-box">
+        <div>
+          <div style="font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:700;">Chameleon &amp; Authority Risk Score</div>
+          <div class="score-num" id="outScore">100</div>
+        </div>
+        <div class="verdict-pill v-block" id="outVerdict">BLOCK / DO NOT TENDER</div>
+      </div>
+      <ul class="alert-list" id="outAlerts"></ul>
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="k-label">Year-1 Software Savings</div>
+          <div class="k-val" id="outSave1">$5,341</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">3-Year TCO Saved</div>
+          <div class="k-val" id="outSave3">$16,141</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Apify PPE 100-Batch</div>
+          <div class="k-val">$3.26</div>
+        </div>
+      </div>
+      <p class="fineprint" style="margin-top:14px;">
+        Verified archive: <code>APIFY_PPE_MCP_fmcsa_motus_carrier_fraud_delta_20261209_2125.zip</code> (31,220 B · SHA-256: <code>99324582...1fdb990d</code>). Includes 4-tool Streamable HTTP MCP Server for Claude Desktop, Cursor, n8n, and Aljex/McLeod TMS scripts.
+      </p>
+    </div>
+  </div>
+
+  <div class="tiers">
+    <div class="tier">
+      <div>
+        <div class="badge">Tier 1 · Solo Operator</div>
+        <h3>Starter CLI &amp; Risk Rules</h3>
+        <div class="price">$29 <span>USD · one-time</span></div>
+        <ul>
+          <li>1 named seat (independent broker, dispatcher, or developer)</li>
+          <li>Deterministic 0–100 Chameleon &amp; Double-Broker Python 3 CLI</li>
+          <li>6/6 official US DOT &amp; FMCSA <code>data.transportation.gov</code> connectors</li>
+          <li>100% offline unit test suite + CSV/JSON single-carrier export</li>
+        </ul>
+      </div>
+      <a class="cta-btn secondary" id="buySolo" href="https://payhip.com/b/a8MXS" rel="noopener noreferrer">Get Solo License ($29)</a>
+    </div>
+
+    <div class="tier featured">
+      <div>
+        <div class="badge green">Most Popular · Recommended</div>
+        <h3>Pro Team MCP + Batch Delta</h3>
+        <div class="price">$59 <span>USD · one-time</span></div>
+        <ul>
+          <li>Up to 10 internal seats within 1 brokerage, 3PL, or shipper</li>
+          <li>Full 4-tool Local MCP Server (Claude Desktop, Cursor, Windsurf, n8n)</li>
+          <li>Stateful batch delta scanner (tracks authority revocations &amp; BIPD X-dates)</li>
+          <li>24-month Crash-to-Power-Unit &amp; VIN migration audit report exporter</li>
+        </ul>
+      </div>
+      <a class="cta-btn" id="buyPro" href="https://payhip.com/b/R23IG" rel="noopener noreferrer">Unlock Pro MCP Suite ($59)</a>
+    </div>
+
+    <div class="tier">
+      <div>
+        <div class="badge amber">Tier 3 · Agency &amp; TMS Integrator</div>
+        <h3>White-Label Commercial Vault</h3>
+        <div class="price">$129 <span>USD · one-time</span></div>
+        <ul>
+          <li>Unlimited internal seats + client white-label integration rights</li>
+          <li>Embed inside custom TMS portals, freight-tech workflows &amp; client audits</li>
+          <li>Apify Actor Pay-Per-Event Docker bundle ($0.005 start / $0.025 diff)</li>
+          <li>Custom risk-weight JSON schema &amp; webhook alerting templates</li>
+        </ul>
+      </div>
+      <a class="cta-btn secondary" id="buyAgency" href="https://payhip.com/b/1w3YD" rel="noopener noreferrer">Get White-Label Vault ($129)</a>
+    </div>
+  </div>
+
+  <div class="card section-gap">
+    <h3>30-Second Zero-Config Unboxing &amp; Checksum Verification</h3>
+    <pre>echo "9932458261d607b198a1b387f8dd3c8f1fc7975e6958f0c3e019aad11fdb990d  APIFY_PPE_MCP_fmcsa_motus_carrier_fraud_delta_20261209_2125.zip" | (sha256sum -c - 2>/dev/null || shasum -a 256 -c -)
+mkdir -p ./fmcsa_verify &amp;&amp; unzip -q APIFY_PPE_MCP_fmcsa_motus_carrier_fraud_delta_20261209_2125.zip -d ./fmcsa_verify &amp;&amp; cd ./fmcsa_verify
+python3 -m unittest discover -v</pre>
+    <p class="fineprint">
+      <strong>Transparent Upstream &amp; Legal Boundary Disclosure:</strong> Live connectors query 6/6 official US DOT / FMCSA <code>data.transportation.gov</code> endpoints (<code>HTTP 200</code> verified). Because the Federal Maritime Commission (FMC) OTI public web page currently returns <code>HTTP 403 Forbidden</code> to automated non-browser clients via WAF anti-bot rules, live FMC OTI scraping is disabled by design (local FMC CSV/JSON import is supported). Automated public-registry screening is an internal operational triage aid — NOT legal advice, insurance underwriting verification, BMC-84/85 bond guarantee, or official FMCSA safety fitness certification. Always verify COIs directly with issuing insurance agents. Covered by our 14-Day Technical Non-Functionality Guarantee if checksum, offline unittest, or MCP HTTP 200 loopback fails on Python 3.10+ / Docker.
+    </p>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+  const CHECKOUT_URLS = {
+    solo29: "https://payhip.com/b/a8MXS",
+    pro59: "https://payhip.com/b/R23IG",
+    agency129: "https://payhip.com/b/1w3YD"
+  };
+  document.getElementById("buySolo").href = CHECKOUT_URLS.solo29;
+  document.getElementById("buyPro").href = CHECKOUT_URLS.pro59;
+  document.getElementById("buyAgency").href = CHECKOUT_URLS.agency129;
+
+  const PRESETS = [
+    {
+      label: "1. Chameleon VIN/VOIP Clone (Block)",
+      name: "Apex Rapid Transit LLC", dot: "USDOT 4291840 / MC-1684920",
+      age: 24, shared: 3, bipd: 750000, exp: 11, vin: 67, inspRatio: 0.18, oos: 42.0
+    },
+    {
+      label: "2. <90d Ghost Fleet Double-Broker (Hold)",
+      name: "Silverline Freight Solutions Inc", dot: "USDOT 4265109 / MC-1662311",
+      age: 48, shared: 1, bipd: 750000, exp: 140, vin: 15, inspRatio: 0.10, oos: 0.0
+    },
+    {
+      label: "3. BIPD <$750k & 6d Cancellation (Block)",
+      name: "Midwest Heavy Haulers Corp", dot: "USDOT 3108452 / MC-1048291",
+      age: 940, shared: 0, bipd: 300000, exp: 6, vin: 0, inspRatio: 1.25, oos: 28.5
+    },
+    {
+      label: "4. Clean Asset Carrier (Control)",
+      name: "Heartland Dedicated Logistics Inc", dot: "USDOT 1948205 / MC-684120",
+      age: 4120, shared: 0, bipd: 1000000, exp: 245, vin: 0, inspRatio: 1.42, oos: 8.4
+    }
+  ];
+
+  const presetBar = document.getElementById("presetBar");
+  const fields = ["inName","inDot","inAge","inShared","inBipd","inExp","inVin","inInspRatio","inOos","inComp"];
+
+  function evaluate() {
+    const age = Number(document.getElementById("inAge").value) || 0;
+    const shared = Number(document.getElementById("inShared").value) || 0;
+    const bipd = Number(document.getElementById("inBipd").value) || 0;
+    const exp = Number(document.getElementById("inExp").value) || 0;
+    const vin = Number(document.getElementById("inVin").value) || 0;
+    const inspRatio = Number(document.getElementById("inInspRatio").value) || 0;
+    const oos = Number(document.getElementById("inOos").value) || 0;
+    const compAnnual = Number(document.getElementById("inComp").value) || 5400;
+
+    let score = 0;
+    const alerts = [];
+
+    if (shared >= 2) {
+      score += 35;
+      alerts.push("CHAMELEON_CLUSTER (+35): Shares normalized street/suite or VOIP block with " + shared + " revoked/OOS entities (49 CFR 385.1005 signal).");
+    } else if (shared === 1) {
+      score += 18;
+      alerts.push("CMRA_VIRTUAL_SUITE (+18): Registered address matches shared virtual suite / dispatch cluster.");
+    }
+
+    if (age < 30) {
+      score += 25;
+      alerts.push("ULTRA_NEW_AUTHORITY (+25): MC active only " + age + " days (<30-day acute double-broker window).");
+    } else if (age < 90) {
+      score += 18;
+      alerts.push("NEW_MC_WINDOW (+18): MC active " + age + " days (<90-day probation threshold).");
+    }
+
+    if (bipd < 750000) {
+      score += 30;
+      alerts.push("BIPD_UNDERINSURED (+30): $" + bipd.toLocaleString("en-US") + " coverage falls below $750,000 federal general-freight minimum (49 CFR 387.9).");
+    }
+    if (exp <= 14) {
+      score += 20;
+      alerts.push("BMC35_CANCELLATION_CLIFF (+20): Policy pending cancellation / expiry in " + exp + " days.");
+    } else if (exp <= 30) {
+      score += 10;
+      alerts.push("BIPD_EXPIRING_SOON (+10): Policy expires within " + exp + " days.");
+    }
+
+    if (vin >= 15) {
+      score += 22;
+      alerts.push("ROADSIDE_VIN_OVERLAP (+22): " + vin + "% of inspected tractor/trailer VINs migrated from prior high-OOS fleet (>=15% chameleon threshold).");
+    }
+    if (inspRatio < 0.35) {
+      score += 14;
+      alerts.push("GHOST_FLEET_DENSITY (+14): " + inspRatio.toFixed(2) + " inspections/truck/yr (<0.35x OTR asset baseline of 1.1–1.6).");
+    }
+    if (oos > 25.0) {
+      score += 12;
+      alerts.push("HIGH_VEHICLE_OOS (+12): " + oos.toFixed(1) + "% Vehicle OOS exceeds 22.2% US national benchmark.");
+    }
+
+    const finalScore = Math.min(100, score);
+    const scoreEl = document.getElementById("outScore");
+    const verdictEl = document.getElementById("outVerdict");
+    scoreEl.textContent = String(finalScore);
+
+    if (finalScore >= 70) {
+      verdictEl.textContent = "BLOCK / DO NOT TENDER";
+      verdictEl.className = "verdict-pill v-block";
+      scoreEl.style.color = "var(--red)";
+    } else if (finalScore >= 35) {
+      verdictEl.textContent = "HOLD / VERIFY CAB VIN & COI";
+      verdictEl.className = "verdict-pill v-hold";
+      scoreEl.style.color = "var(--amber)";
+    } else {
+      verdictEl.textContent = "PASS / STANDARD DISPATCH";
+      verdictEl.className = "verdict-pill v-pass";
+      scoreEl.style.color = "var(--green)";
+    }
+
+    const listEl = document.getElementById("outAlerts");
+    while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+    if (alerts.length === 0) {
+      alerts.push("CLEAN_TELEMETRY (0): Authority tenure, BIPD coverage, inspection density (>=0.35x), and VIN history all within clean asset thresholds.");
+    }
+    alerts.forEach(function(msg) {
+      const li = document.createElement("li");
+      li.textContent = msg;
+      listEl.appendChild(li);
+    });
+
+    const save1 = compAnnual - 59;
+    const save3 = (compAnnual * 3) - 59;
+    document.getElementById("outSave1").textContent = "$" + save1.toLocaleString("en-US");
+    document.getElementById("outSave3").textContent = "$" + save3.toLocaleString("en-US");
+  }
+
+  PRESETS.forEach(function(p, idx) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-preset" + (idx === 0 ? " active" : "");
+    btn.textContent = p.label;
+    btn.addEventListener("click", function() {
+      Array.prototype.forEach.call(presetBar.children, function(c) { c.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("inName").value = p.name;
+      document.getElementById("inDot").value = p.dot;
+      document.getElementById("inAge").value = p.age;
+      document.getElementById("inShared").value = p.shared;
+      document.getElementById("inBipd").value = p.bipd;
+      document.getElementById("inExp").value = p.exp;
+      document.getElementById("inVin").value = p.vin;
+      document.getElementById("inInspRatio").value = p.inspRatio;
+      document.getElementById("inOos").value = p.oos;
+      evaluate();
+    });
+    presetBar.appendChild(btn);
+  });
+
+  fields.forEach(function(id) {
+    document.getElementById(id).addEventListener("input", evaluate);
+    document.getElementById(id).addEventListener("change", evaluate);
+  });
+
+  evaluate();
+})();
+</script>
+<footer data-zshare-legal="v1" style="max-width:1120px;margin:32px auto 24px;padding:16px 20px;border-top:1px solid rgba(148,163,184,0.22);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#94a3b8;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;">
+  <span>&copy; 2026 ZShare Toolkits &middot; Support: <a href="mailto:z49332443@gmail.com" style="color:#38bdf8;text-decoration:none;">z49332443@gmail.com</a></span>
+  <span style="display:flex;flex-wrap:wrap;gap:14px;">
+    <a href="./index.html" style="color:#38bdf8;text-decoration:none;">All ZShare Tools</a>
+    <a href="./privacy.html" style="color:#38bdf8;text-decoration:none;">Privacy Policy</a>
+    <a href="./terms.html" style="color:#38bdf8;text-decoration:none;">Terms of Service</a>
+    <a href="./refund.html" style="color:#38bdf8;text-decoration:none;">Refund Policy</a>
+  </span>
+</footer>
+</body>
+</html>
