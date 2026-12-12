@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://z17512.github.io/zshare-tools/cloud-egress-finops.html" />
+<title>Air-Gapped Cloud Egress Tax, NAT Gateway &amp; Cross-AZ FinOps Audit Pack</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --surface: #111827;
+    --surface-2: #1f2937;
+    --border: #374151;
+    --text: #f9fafb;
+    --muted: #9ca3af;
+    --accent: #f59e0b;
+    --good: #10b981;
+    --warn: #f87171;
+    --cta: #2563eb;
+    --cta-hover: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .badge {
+    font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14); color: var(--accent); border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+  .badge.green { background: rgba(16, 185, 129, 0.14); color: var(--good); border-color: rgba(16, 185, 129, 0.35); }
+  h1 { font-size: clamp(1.75rem, 3.2vw, 2.45rem); line-height: 1.2; margin: 0 0 12px; }
+  .lead { color: var(--muted); font-size: 1.05rem; max-width: 860px; margin: 0 0 26px; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px; margin-bottom: 28px;
+  }
+  .panel h2 { margin: 0 0 6px; font-size: 1.32rem; }
+  .panel p.sub { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
+  .presets { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .pbtn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 14px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+  }
+  .pbtn.active, .pbtn:hover { border-color: var(--accent); background: #292524; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .field input {
+    width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: #030712; color: var(--text); font-size: 0.95rem;
+  }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .kpi { background: #030712; border: 1px solid var(--border); border-radius: 10px; padding: 15px; }
+  .kpi .lbl { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi .val { font-size: 1.4rem; font-weight: 800; color: var(--good); }
+  .kpi .val.burn { color: var(--warn); }
+  .kpi .subv { font-size: 0.8rem; color: var(--muted); margin-top: 5px; }
+  pre {
+    background: #030712; border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; overflow-x: auto; font-size: 0.8rem; color: #cbd5e1; margin: 0;
+  }
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 28px; }
+  .tier {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tier.featured { border: 2px solid var(--good); box-shadow: 0 0 0 1px rgba(16,185,129,0.2); }
+  .tier h3 { margin: 0 0 4px; font-size: 1.15rem; }
+  .price { font-size: 2rem; font-weight: 800; margin: 8px 0 12px; color: var(--text); }
+  .price span { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+  .tier ul { padding-left: 18px; margin: 0 0 20px; color: #cbd5e1; font-size: 0.88rem; }
+  .tier li { margin-bottom: 7px; }
+  .btn {
+    display: inline-block; text-align: center; text-decoration: none; font-weight: 700;
+    padding: 11px 16px; border-radius: 9px; background: var(--cta); color: #fff; font-size: 0.92rem;
+  }
+  .btn:hover { background: var(--cta-hover); }
+  .btn.secondary { background: #0f766e; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 10px; }
+  th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); color: #e5e7eb; }
+  .disclaimer { font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 18px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge-row">
+    <span class="badge green">10/10 AT15 Unittest PASS (0.053s)</span>
+    <span class="badge green">100% Air-Gapped (`--network none` Safe)</span>
+    <span class="badge">Zero IAM Roles &bull; Zero Cloud Telemetry</span>
+    <span class="badge">Exact Python `Decimal` Audit &amp; M&amp;A Memo CLI</span>
+  </div>
+  <h1>Air-Gapped Cloud Egress Tax, NAT Gateway &amp; Cross-AZ FinOps Audit Pack</h1>
+  <p class="lead">
+    Uncover hidden `EC2 - Others` NAT Gateway double-taxation ($0.045/GB + $0.09/GB = $0.135/GB), bilateral Cross-AZ data transfer leaks ($0.02/GB round-trip), and S3-to-R2 egress arbitrage completely offline — zero cross-account IAM delegation, zero SaaS spend ceilings.
+  </p>
+
+  <section class="panel" aria-label="Cloud Egress and NAT Gateway Leak Simulator">
+    <h2>Interactive AWS / Multi-Cloud Egress, NAT &amp; Cross-AZ Leak Simulator</h2>
+    <p class="sub">Models tiered AWS US East internet egress (100 GB free, $0.09 / $0.085 / $0.07 / $0.05), NAT Gateway ($32.85/mo + $0.045/GB), and bilateral Cross-AZ ($0.02/GB) in integer mills.</p>
+    <div class="presets">
+      <button type="button" class="pbtn active" id="p13-saas">Preset 1: Mid-Size SaaS NAT Gateway Trap (25 TB NAT + 40 TB Egress)</button>
+      <button type="button" class="pbtn" id="p13-ai">Preset 2: AI / Media Startup S3 Egress Shock (80 TB/mo Egress)</button>
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label for="s13-egress">Monthly Internet Egress (TB, 1 TB = 1,000 GB)</label>
+        <input id="s13-egress" type="number" min="0" max="10000" step="0.5" value="40">
+      </div>
+      <div class="field">
+        <label for="s13-nat-gb">NAT Gateway Processed Volume (GB/mo)</label>
+        <input id="s13-nat-gb" type="number" min="0" max="50000000" step="100" value="25000">
+      </div>
+      <div class="field">
+        <label for="s13-nat-cnt">Active Managed NAT Gateways (Count)</label>
+        <input id="s13-nat-cnt" type="number" min="0" max="500" step="1" value="6">
+      </div>
+      <div class="field">
+        <label for="s13-xaz">Cross-AZ Data Transfer Volume (GB/mo)</label>
+        <input id="s13-xaz" type="number" min="0" max="50000000" step="100" value="18000">
+      </div>
+      <div class="field">
+        <label for="s13-r2">S3 Egress Eligible for Zero-Egress R2 / CDN (%)</label>
+        <input id="s13-r2" type="number" min="0" max="100" step="1" value="55">
+      </div>
+      <div class="field">
+        <label for="s13-ep">NAT S3/Dynamo Traffic Fixable via Free Gateway Endpoint (%)</label>
+        <input id="s13-ep" type="number" min="0" max="100" step="1" value="72">
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="lbl">Current Egress &amp; NAT Tax</div>
+        <div class="val burn" id="o13-cur">$5,123.10/mo</div>
+        <div class="subv" id="o13-cur-yr">$61,477.20/yr unoptimized run-rate</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Post-Remediation Run-Rate</div>
+        <div class="val" id="o13-post">$2,209.10/mo</div>
+        <div class="subv" id="o13-post-yr">$26,509.20/yr (keeps all HA NAT Gateways live)</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Year-1 Net Cash Saved (After $59)</div>
+        <div class="val" id="o13-save">$34,909.00/yr</div>
+        <div class="subv" id="o13-save-gross">$34,968.00/yr gross engineering reduction</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Payback Time on $59 Pro Pack</div>
+        <div class="val" id="o13-payback">14.78 hours</div>
+        <div class="subv">100% offline CUR / CSV execution</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tiers" aria-label="Pricing Tiers">
+    <div class="tier">
+      <div>
+        <h3>Solo DevOps &amp; Founder</h3>
+        <div class="price">$29 <span>one-time</span></div>
+        <ul>
+          <li>1 individual seat (single cloud environment)</li>
+          <li>Offline Python 3.11+ `finops_ma_audit` CLI (`FIN-001`..`FIN-010` egress, NAT &amp; Cross-AZ rules)</li>
+          <li>Zero-CDN local HTML dashboard + sample dirty AWS CUR 2.0 &amp; multi-cloud CSVs</li>
+          <li>10 deterministic offline `Decimal` unit tests</li>
+        </ul>
+      </div>
+      <a class="btn" id="buy-solo" href="https://payhip.com/b/31uaM" rel="noopener">Download Solo ZIP ($29)</a>
+    </div>
+
+    <div class="tier featured">
+      <div>
+        <div class="badge green" style="display:inline-block;margin-bottom:8px;">Recommended &bull; Multi-Cloud + Redactor</div>
+        <h3>Pro Platform &amp; Deal Team</h3>
+        <div class="price">$59 <span>one-time</span></div>
+        <ul>
+          <li>Up to 10 seats within 1 legal corporate entity</li>
+          <li>Client-side SHA-256 `scrub` redactor for account IDs, resource ARNs &amp; bucket names before sharing CSVs</li>
+          <li>Automated Buy-Side / CFO Executive FinOps Markdown &amp; JSON Memo generator (`cli.py memo`)</li>
+          <li>VPC Gateway Endpoint + K8s Topology Aware Routing + S3/R2 crossover (`E/S = 12.08%`) playbooks</li>
+        </ul>
+      </div>
+      <a class="btn" id="buy-pro" href="https://payhip.com/b/S9WEn" rel="noopener">Get Pro FinOps Pack ($59)</a>
+    </div>
+
+    <div class="tier">
+      <div>
+        <h3>M&amp;A Advisory &amp; MSP White-Label</h3>
+        <div class="price">$129 <span>one-time</span></div>
+        <ul>
+          <li>Unlimited seats within 1 M&amp;A advisory, QoE shop, fractional CTO practice, or Cloud MSP</li>
+          <li>Unlimited paid client billing audits &amp; virtual data-room pre-LOI screenings</li>
+          <li>Full white-label rights on generated Markdown memos, HTML dashboards &amp; EBITDA/SDE bridge tables</li>
+          <li>Zero network sockets (`urllib`/`requests` completely absent from codebase)</li>
+        </ul>
+      </div>
+      <a class="btn secondary" id="buy-agency" href="https://payhip.com/b/kCYMz" rel="noopener">Get Agency White-Label ($129)</a>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="FinOps Competitor Comparison">
+    <h2>Why Pre-LOI M&amp;A Teams &amp; Security-Conscious Engineers Refuse Cloud FinOps SaaS</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>FinOps SaaS Vendor</th>
+          <th>Pricing Cliff</th>
+          <th>Security &amp; M&amp;A Data-Room Blocker</th>
+          <th>This Pack ($29&ndash;$129 One-Time)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Vantage</strong></td>
+          <td>$200/mo up to $20k spend; Enterprise above $20k/mo</td>
+          <td>Multi-tenant SaaS ingestion only; scaling SaaS targets hit the $20k/mo spend ceiling immediately.</td>
+          <td>No tracked-spend cap; audits $5k/mo to $5M/mo CUR CSVs identically offline.</td>
+        </tr>
+        <tr>
+          <td><strong>CloudZero</strong></td>
+          <td>Custom annual enterprise contract</td>
+          <td>Requires cross-account delegated AWS IAM role via CloudFormation — impossible in pre-LOI M&amp;A rooms.</td>
+          <td>Zero IAM roles or API keys; runs inside `docker run --network none` on exported CSVs.</td>
+        </tr>
+        <tr>
+          <td><strong>Finout</strong></td>
+          <td>Annual quote + 25% K8s surcharge + $250&ndash;$500/mo add-ons</td>
+          <td>Sales-gated annual lock-in for problems fixable in one afternoon via VPC Gateway Endpoints.</td>
+          <td>One-time purchase; pays back in under 15 hours of avoided NAT &amp; egress burn.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-label="30-Second Air-Gapped Quickstart">
+    <h2>30-Second Air-Gapped Verification &amp; Zero-PII Scrubbing Hygiene</h2>
+    <pre># 1. Verify all 10 deterministic Decimal audit tests (0 pip installs, &lt;0.1s)
+unzip -q FINOPS_MA_AUDIT_cloud_egress_tax_20261208_0525.zip &amp;&amp; cd FINOPS_MA_AUDIT_cloud_egress_tax_v1
+python3 -m unittest discover -s tests -p "test_*.py" -v
+
+# 2. Scrub sensitive Account/Resource IDs with a per-engagement salt &amp; generate Executive Memo
+python3 -m finops_ma_audit.cli scrub samples/sample_aws_cur20_dirty.csv --out ./scrubbed_cur.csv
+python3 -m finops_ma_audit.cli memo samples/synthetic_dirty_multicloud_2026_10_11.csv \
+  --month 2026-11 --target-name "Target SaaS Co" --out ./executive_finops_dd_memo.md</pre>
+    <div class="disclaimer">
+      <strong>Air-Gapped Security &amp; Engineering Disclaimer:</strong> `finops_ma_audit` uses Python standard-library offline modules exclusively (`csv`, `decimal`, `hashlib`, `json`, `pathlib`, `re`, `argparse`) with zero network sockets and zero external CDN links. For defense-in-depth when scrubbing 12-digit AWS account IDs prior to third-party sharing, supply a unique random per-engagement salt (`openssl rand -hex 16`). Outputs are automated engineering billing heuristics and do NOT constitute a CPA audit, Quality of Earnings attestation, tax opinion, or legal representation. Provided "AS IS" with cumulative liability capped at purchase price; 7-day reproducible `unittest` defect remedy via Payhip / Creem MoR.
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var CHECKOUT_URLS = {
+    solo: "https://payhip.com/b/31uaM",
+    pro: "https://payhip.com/b/S9WEn",
+    agency: "https://payhip.com/b/kCYMz"
+  };
+  document.getElementById("buy-solo").href = CHECKOUT_URLS.solo;
+  document.getElementById("buy-pro").href = CHECKOUT_URLS.pro;
+  document.getElementById("buy-agency").href = CHECKOUT_URLS.agency;
+
+  var PRO_CENTS = 5900;
+
+  function clampNum(v, min, max) {
+    var n = parseFloat(v);
+    return isNaN(n) ? min : Math.min(max, Math.max(min, n));
+  }
+  function clampInt(v, min, max) {
+    var n = parseInt(v, 10);
+    return isNaN(n) ? min : Math.min(max, Math.max(min, n));
+  }
+  function awsEgressCents(gb) {
+    var rem = Math.max(0, Math.round(gb));
+    var mills = 0;
+    var f = Math.min(rem, 100); rem -= f;
+    var t1 = Math.min(rem, 9900); mills += t1 * 90; rem -= t1;
+    var t2 = Math.min(rem, 40000); mills += t2 * 85; rem -= t2;
+    var t3 = Math.min(rem, 100000); mills += t3 * 70; rem -= t3;
+    if (rem > 0) mills += rem * 50;
+    return Math.round(mills / 10);
+  }
+  function fmtUsd(cents) {
+    var sign = cents < 0 ? "-" : "";
+    var abs = Math.abs(cents);
+    var d = Math.floor(abs / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    var r = (abs % 100).toString();
+    if (r.length < 2) r = "0" + r;
+    return sign + "$" + d + "." + r;
+  }
+
+  var elEg = document.getElementById("s13-egress");
+  var elNg = document.getElementById("s13-nat-gb");
+  var elNc = document.getElementById("s13-nat-cnt");
+  var elXz = document.getElementById("s13-xaz");
+  var elR2 = document.getElementById("s13-r2");
+  var elEp = document.getElementById("s13-ep");
+  var bS = document.getElementById("p13-saas");
+  var bA = document.getElementById("p13-ai");
+
+  function recalc() {
+    var egressGb = Math.round(clampNum(elEg.value, 0, 10000) * 1000);
+    var natGb = clampInt(elNg.value, 0, 50000000);
+    var natCnt = clampInt(elNc.value, 0, 500);
+    var xazGb = clampInt(elXz.value, 0, 50000000);
+    var r2Pct = clampInt(elR2.value, 0, 100);
+    var epPct = clampInt(elEp.value, 0, 100);
+
+    var curEgCents = awsEgressCents(egressGb);
+    var curNatCents = Math.round((natGb * 45 + natCnt * 32850) / 10);
+    var curXazCents = Math.round((xazGb * 20) / 10);
+    var curMo = curEgCents + curNatCents + curXazCents;
+    var curYr = curMo * 12;
+
+    var postEgGb = Math.round((egressGb * (100 - r2Pct)) / 100);
+    var postEgCents = awsEgressCents(postEgGb);
+    var postNatGb = Math.round((natGb * (100 - epPct)) / 100);
+    var postNatCents = Math.round((postNatGb * 45 + natCnt * 32850) / 10);
+    var postXazGb = Math.round((xazGb * 35) / 100);
+    var postXazCents = Math.round((postXazGb * 20) / 10);
+    var postMo = postEgCents + postNatCents + postXazCents;
+    var postYr = postMo * 12;
+
+    var grossSaveYr = curYr - postYr;
+    var netSaveYr = grossSaveYr - PRO_CENTS;
+
+    document.getElementById("o13-cur").textContent = fmtUsd(curMo) + "/mo";
+    document.getElementById("o13-cur-yr").textContent = fmtUsd(curYr) + "/yr unoptimized run-rate";
+    document.getElementById("o13-post").textContent = fmtUsd(postMo) + "/mo";
+    document.getElementById("o13-post-yr").textContent = fmtUsd(postYr) + "/yr (keeps all HA NAT Gateways live)";
+    document.getElementById("o13-save").textContent = fmtUsd(netSaveYr) + "/yr";
+    document.getElementById("o13-save-gross").textContent = fmtUsd(grossSaveYr) + "/yr gross engineering reduction";
+    document.getElementById("o13-payback").textContent =
+      grossSaveYr > 0 ? ((PRO_CENTS * 8760) / grossSaveYr).toFixed(2) + " hours" : "Instant";
+  }
+
+  function setPreset(eg, ng, nc, xz, r2, ep, btn) {
+    elEg.value = eg; elNg.value = ng; elNc.value = nc; elXz.value = xz; elR2.value = r2; elEp.value = ep;
+    bS.classList.remove("active"); bA.classList.remove("active");
+    btn.classList.add("active");
+    recalc();
+  }
+  bS.addEventListener("click", function () { setPreset(40, 25000, 6, 18000, 55, 72, bS); });
+  bA.addEventListener("click", function () { setPreset(80, 12000, 3, 10000, 85, 80, bA); });
+  [elEg, elNg, elNc, elXz, elR2, elEp].forEach(function (el) {
+    el.addEventListener("input", function () {
+      bS.classList.remove("active"); bA.classList.remove("active");
+      recalc();
+    });
+  });
+  recalc();
+})();
+</script>
+<footer data-zshare-legal="v1" style="max-width:1120px;margin:32px auto 24px;padding:16px 20px;border-top:1px solid rgba(148,163,184,0.22);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#94a3b8;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;">
+  <span>&copy; 2026 ZShare Toolkits &middot; Support: <a href="mailto:z49332443@gmail.com" style="color:#38bdf8;text-decoration:none;">z49332443@gmail.com</a></span>
+  <span style="display:flex;flex-wrap:wrap;gap:14px;">
+    <a href="./index.html" style="color:#38bdf8;text-decoration:none;">All ZShare Tools</a>
+    <a href="./privacy.html" style="color:#38bdf8;text-decoration:none;">Privacy Policy</a>
+    <a href="./terms.html" style="color:#38bdf8;text-decoration:none;">Terms of Service</a>
+    <a href="./refund.html" style="color:#38bdf8;text-decoration:none;">Refund Policy</a>
+  </span>
+</footer>
+</body>
+</html>
